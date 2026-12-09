@@ -5,6 +5,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SAVE POINT</title>
 <meta name="theme-color" content="#0a0b14">
+<script>
+/* Detector de erros: mostra na tela de login o que deu errado */
+(function(){
+  function show(msg){
+    var el=document.getElementById('gateErr');
+    if(!el){document.addEventListener('DOMContentLoaded',function(){show(msg)});return}
+    el.textContent='⚠️ '+msg;el.style.display='block';
+  }
+  window.__spShow=show;
+  window.addEventListener('error',function(e){
+    var m=String(e.message||'');
+    if(/SyntaxError|Unexpected|Invalid or unexpected|missing/i.test(m))show('Erro no código: '+m+'. Provável causa: vírgula ou aspas faltando no bloco CONFIGURAÇÃO.');
+    else if(m)show('Erro: '+m);
+  });
+  window.addEventListener('unhandledrejection',function(e){show('Erro: '+((e.reason&&(e.reason.code||e.reason.message))||e.reason))});
+  setTimeout(function(){if(!window.__spReady)show('O app não terminou de carregar. Confira o bloco CONFIGURAÇÃO (aspas e vírgulas) e se a internet não está bloqueando o site gstatic.com.')},8000);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -180,6 +198,7 @@ textarea{min-height:84px;resize:vertical}
   <p id="gateMsg">Seu diário de jogatinas. Registre o que zerou, o que largou e suba de nível com a galera.</p>
   <button class="pri" id="login">PRESS START <span class="blink">▌</span></button>
   <p class="note" style="margin-top:14px">Entrar com Google</p>
+  <p id="gateErr" style="display:none;max-width:460px;margin:18px auto 0;padding:12px 14px;border:1px solid var(--no);border-radius:12px;background:rgba(255,77,109,.1);color:var(--ink);font-size:14px;text-align:left;overflow-wrap:anywhere"></p>
  </div>
 </section>
 
@@ -323,12 +342,14 @@ textarea{min-height:84px;resize:vertical}
 <script type="module">
 /* ===================== CONFIGURAÇÃO — preencha aqui ===================== */
 const CONFIG = {
+  appName: "SAVE POINT",
   rawgKey: "5392ee0aaf6e429882c53cf4790bc3b5",
   firebase: {
     apiKey: "AIzaSyB4Fxbp_AF6MQvhPPBW3Xxtmu60O98in_o",
     authDomain: "save-point-2e07e.firebaseapp.com",
     projectId: "save-point-2e07e",
-    appId: "1:76488575178:web:d31d53427ee98466f90c33",
+    appId: "1:76488575178:web:d31d53427ee98466f90c33"
+  },
   // Fontes de notícias (feeds RSS). Pode adicionar outras.
   newsFeeds: [
     { name: "IGN Brasil", url: "https://br.ign.com/feed.xml" }
@@ -348,7 +369,8 @@ const ST={jogando:'Jogando',zerado:'Zerado',abandonado:'Abandonado'};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add('hide'),3200)};
 document.title=CONFIG.appName;
 
-if(CONFIG.firebase.apiKey==='AIzaSyB4Fxbp_AF6MQvhPPBW3Xxtmu60O98in_o'){$('gateMsg').textContent='Falta configurar: abra o index.html e preencha o bloco CONFIGURAÇÃO (veja o guia).';$('login').classList.add('hide');throw new Error('config')}
+if(CONFIG.firebase.apiKey==='COLE_AQUI'){$('gateMsg').textContent='Falta configurar: abra o index.html e preencha o bloco CONFIGURAÇÃO (veja o guia).';$('login').classList.add('hide');window.__spReady=true;throw new Error('config')}
+if(!CONFIG.firebase.authDomain||CONFIG.firebase.authDomain.includes('COLE_AQUI')||!CONFIG.firebase.projectId||CONFIG.firebase.projectId==='COLE_AQUI'||!CONFIG.firebase.appId||CONFIG.firebase.appId==='COLE_AQUI'){window.__spShow('Falta preencher authDomain, projectId ou appId no bloco CONFIGURAÇÃO.')}
 
 const fb=initializeApp(CONFIG.firebase);
 const auth=getAuth(fb);
@@ -490,7 +512,24 @@ onAuthStateChanged(auth,u=>{
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
     if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile()},denied));
 });
-$('login').onclick=async()=>{const p=new GoogleAuthProvider();try{await signInWithPopup(auth,p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-environment')signInWithRedirect(auth,p);else toast('Não consegui entrar: '+e.code)}};
+const AUTH_ERR={
+  'auth/unauthorized-domain':'Este endereço não está autorizado. No Firebase: Authentication → Configurações → Domínios autorizados → adicione '+location.hostname,
+  'auth/operation-not-allowed':'O login com Google não está ativado. No Firebase: Authentication → Método de login → Google → Ativar.',
+  'auth/configuration-not-found':'O login com Google não está ativado. No Firebase: Authentication → Método de login → Google → Ativar.',
+  'auth/invalid-api-key':'A apiKey no bloco CONFIGURAÇÃO está errada. Copie de novo do Firebase.',
+  'auth/api-key-not-valid.-please-pass-a-valid-api-key.':'A apiKey no bloco CONFIGURAÇÃO está errada. Copie de novo do Firebase.',
+  'auth/popup-closed-by-user':'A janela do Google foi fechada antes de terminar. Tente de novo.',
+  'auth/network-request-failed':'Falha de internet ao falar com o Google. Tente de novo.'
+};
+$('login').onclick=async()=>{
+  $('gateErr').style.display='none';
+  const p=new GoogleAuthProvider();
+  try{await signInWithPopup(auth,p)}
+  catch(e){
+    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-environment'||e.code==='auth/cancelled-popup-request'){signInWithRedirect(auth,p);return}
+    window.__spShow(AUTH_ERR[e.code]||('Não consegui entrar ('+e.code+'): '+e.message));
+  }
+};
 $('logout').onclick=()=>{backMe();signOut(auth)};
 function openFriend(u){
   if(u===me){backMe();go('inicio');return}
@@ -639,6 +678,7 @@ $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
       await setDoc(doc(games(me),c.id),c);if(!mine.some(x=>x.id===c.id))mine.push(c)}
     await pushPlayer(j.fav?.name?{fav:{name:String(j.fav.name),img:safeUrl(j.fav.img),nota:num(j.fav.nota)}}:{});toast(gs.length+' jogos restaurados!')}
   catch(err){toast('Arquivo de backup inválido.')}e.target.value=''};
+window.__spReady=true;
 </script>
 </body>
 </html>
