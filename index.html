@@ -747,17 +747,16 @@ async function getDealFxRate(){
  return dealFxRate;
 }
 function storeGameUrl(d){
- const title=encodeURIComponent(d.t||'');
  switch(String(d.storeId||'')){
-  case '1':return d.sid?'https://store.steampowered.com/app/'+encodeURIComponent(d.sid)+'/?cc=br&l=brazilian':'https://store.steampowered.com/search/?term='+title+'&cc=br&l=brazilian';
-  case '7':return 'https://www.gog.com/en/games?query='+title;
-  case '25':return 'https://store.epicgames.com/pt-BR/browse?q='+title+'&sortBy=relevancy&sortDir=DESC&count=40';
-  case '11':return 'https://www.humblebundle.com/store/search?search='+title;
-  case '15':return 'https://www.fanatical.com/en/search?search='+title;
-  case '13':return 'https://store.ubisoft.com/search/?q='+title;
-  case '8':return 'https://www.ea.com/games/library?search='+title;
-  case '3':return 'https://www.greenmangaming.com/search/?query='+title;
-  default:return 'https://www.google.com/search?q='+encodeURIComponent((d.st||'loja')+' '+(d.t||'')+' loja oficial');
+  case '1':return d.sid?'https://store.steampowered.com/app/'+encodeURIComponent(d.sid)+'/?cc=br&l=brazilian':'https://store.steampowered.com/';
+  case '7':return 'https://www.gog.com/';
+  case '25':return 'https://store.epicgames.com/pt-BR/';
+  case '11':return 'https://www.humblebundle.com/store';
+  case '15':return 'https://www.fanatical.com/';
+  case '13':return 'https://store.ubisoft.com/';
+  case '8':return 'https://www.ea.com/';
+  case '3':return 'https://www.greenmangaming.com/';
+  default:return 'https://www.cheapshark.com/redirect?dealID='+encodeURIComponent(d.id);
  }
 }
 function moneyBRL(value,rate){return (Number(value)*rate).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
