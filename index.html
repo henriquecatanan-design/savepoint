@@ -339,10 +339,12 @@ textarea{min-height:84px;resize:vertical}
     <h3>🛡️ Central de recuperação — ADM</h3>
     <p class="note">Depois de gerar o backup geral, você poderá baixar uma cópia individual de cada jogador ou restaurar um perfil específico.</p>
     <div id="adminIndividualList" class="stack"></div>
-    <div class="fld"><label class="lab" for="adminTarget">Perfil que deseja restaurar</label><select id="adminTarget"><option value="">Selecione um usuário…</option></select></div>
-    <div class="tools"><button id="adminRestoreOne">Restaurar perfil selecionado</button><button id="adminRestoreAll">Restaurar backup completo</button></div>
+    <div class="tools"><button id="adminLoadBackup">📂 Selecionar arquivo de backup para restauração</button></div>
     <input id="adminRestoreFile" type="file" accept="application/json" class="hide">
-    <p class="note">A restauração adiciona ou atualiza os dados do backup; não apaga jogos que não estejam no arquivo.</p>
+    <p class="note" id="adminLoadedInfo">Nenhum arquivo de backup carregado.</p>
+    <div class="fld"><label class="lab" for="adminTarget">Perfil encontrado no arquivo</label><select id="adminTarget" disabled><option value="">Carregue um backup primeiro…</option></select></div>
+    <div class="tools"><button id="adminRestoreOne" disabled>Restaurar perfil selecionado</button><button id="adminRestoreAll" disabled>Restaurar backup completo</button></div>
+    <p class="note">A restauração adiciona ou atualiza os dados do backup; não apaga jogos que não estejam nele. Perfis ausentes atualmente também podem ser recuperados.</p>
    </div>
   </section>
  </div>
@@ -1087,37 +1089,60 @@ $('adminBackupBtn').onclick=async()=>{
  }catch(err){console.warn('Backup geral falhou',err);toast('Falha ao gerar backup. Verifique as permissões do Firebase.')}
  finally{b.disabled=false;b.textContent='🛡️ Gerar backup completo + individuais'}
 };
-$('adminRestoreOne').onclick=()=>{
+let loadedAdminBackup=null;
+$('adminLoadBackup').onclick=()=>{
  if(!isAdmin())return toast('Acesso exclusivo da administração.');
- if(!$('adminTarget').value)return toast('Selecione um perfil primeiro.');
- $('adminRestoreFile').dataset.mode='one';$('adminRestoreFile').click();
-};
-$('adminRestoreAll').onclick=()=>{
- if(!isAdmin())return toast('Acesso exclusivo da administração.');
- $('adminRestoreFile').dataset.mode='all';$('adminRestoreFile').click();
+ $('adminRestoreFile').click();
 };
 $('adminRestoreFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   if(!isAdmin())throw new Error('Acesso exclusivo da administração.');
-  const j=JSON.parse(await f.text());if(j.app!=='save-point')throw new Error('Arquivo não reconhecido.');
-  const mode=e.target.dataset.mode;
-  if(mode==='all'){
-   if(j.scope!=='all-users'||!Array.isArray(j.users))throw new Error('Selecione um backup completo de todos os usuários.');
-   if(!confirm('Isso vai adicionar/atualizar os perfis e jogos de '+j.users.length+' usuários. Continuar?'))return;
-   for(const entry of j.users)await restoreUserEntry(entry);
-   toast('Backup geral restaurado: '+j.users.length+' perfis processados.');
-  }else{
-   const uid=$('adminTarget').value;
-   let entry=null;
-   if(j.scope==='all-users')entry=j.users?.find(x=>x.uid===uid);
-   else if(j.scope==='personal'&&j.uid===uid)entry={uid,profile:j.profile||{nick:j.nick||'',fav:j.fav||null,backlog:j.backlog||[],notifications:j.notifications||[],seasonStats:j.seasonStats||{}},games:j.games||[]};
-   if(!entry)throw new Error('O arquivo não contém o perfil selecionado. Escolha o backup geral ou o backup individual correto.');
-   if(!confirm('Restaurar os dados de '+($('adminTarget').selectedOptions[0]?.textContent||uid)+'?'))return;
-   await restoreUserEntry(entry);toast('Perfil restaurado com sucesso!');
-  }
- }catch(err){console.warn('Restauração administrativa falhou',err);toast(err.message||'Não foi possível restaurar. Confira as regras do Firebase.')}
+  const j=JSON.parse(await f.text());
+  if(j.app!=='save-point'||!['all-users','personal'].includes(j.scope))throw new Error('Arquivo não reconhecido como backup do SAVE POINT.');
+  if(j.scope==='all-users'&&!Array.isArray(j.users))throw new Error('O backup geral não contém a lista de perfis.');
+  if(j.scope==='personal'&&(!j.uid||!Array.isArray(j.games)))throw new Error('O backup individual está incompleto.');
+  loadedAdminBackup=j;
+  const entries=j.scope==='all-users'?j.users:[{uid:j.uid,profile:j.profile||{nick:j.nick||''},games:j.games}];
+  const sel=$('adminTarget');sel.innerHTML='<option value="">Selecione um usuário…</option>';
+  entries.forEach(entry=>{
+   if(!entry?.uid)return;
+   const p=entry.profile||{},name=p.nick||p.name||'Jogador';
+   const opt=document.createElement('option');opt.value=String(entry.uid);opt.textContent=name+' · '+String(entry.uid).slice(0,8);sel.append(opt);
+  });
+  sel.disabled=j.scope!=='all-users'||entries.length===0;
+  $('adminRestoreOne').disabled=entries.length===0;
+  $('adminRestoreAll').disabled=j.scope!=='all-users';
+  $('adminLoadedInfo').textContent='Arquivo carregado: '+f.name+' · '+entries.length+' perfil(is) encontrado(s).'+(j.scope==='personal'?' Este é um backup individual.':' Backup completo.');
+  toast('Backup carregado. Agora escolha o perfil para restaurar.');
+ }catch(err){loadedAdminBackup=null;$('adminLoadedInfo').textContent=err.message||'Não foi possível ler o arquivo.';$('adminRestoreOne').disabled=true;$('adminRestoreAll').disabled=true;toast(err.message||'Arquivo inválido.')}
  finally{e.target.value=''}
+};
+$('adminRestoreOne').onclick=async()=>{
+ try{
+  if(!isAdmin())throw new Error('Acesso exclusivo da administração.');
+  if(!loadedAdminBackup)throw new Error('Carregue um arquivo primeiro.');
+  const uid=$('adminTarget').value;if(!uid)throw new Error('Selecione um perfil.');
+  let entry=null;
+  if(loadedAdminBackup.scope==='all-users')entry=loadedAdminBackup.users.find(x=>String(x.uid)===uid);
+  else if(loadedAdminBackup.scope==='personal'&&String(loadedAdminBackup.uid)===uid)entry={uid,profile:loadedAdminBackup.profile||{nick:loadedAdminBackup.nick||'',fav:loadedAdminBackup.fav||null,backlog:loadedAdminBackup.backlog||[],notifications:loadedAdminBackup.notifications||[],seasonStats:loadedAdminBackup.seasonStats||{}},games:loadedAdminBackup.games};
+  if(!entry)throw new Error('Perfil não encontrado nesse arquivo.');
+  const p=entry.profile||{},label=p.nick||p.name||uid;
+  if(!confirm('Restaurar '+label+'? Serão recuperados '+entry.games.length+' jogos. Os jogos que não estão no backup não serão apagados.'))return;
+  await restoreUserEntry(entry);toast('Perfil '+label+' restaurado com sucesso!');
+ }catch(err){console.warn('Restauração individual falhou',err);toast(err.message||'Não foi possível restaurar. Confira as regras do Firebase.')}
+};
+$('adminRestoreAll').onclick=async()=>{
+ try{
+  if(!isAdmin())throw new Error('Acesso exclusivo da administração.');
+  if(!loadedAdminBackup||loadedAdminBackup.scope!=='all-users')throw new Error('Carregue um backup completo primeiro.');
+  const users=loadedAdminBackup.users;
+  if(!confirm('Restaurar '+users.length+' perfis e suas estantes? Os dados serão adicionados/atualizados; nada será apagado.'))return;
+  const b=$('adminRestoreAll');b.disabled=true;
+  for(let i=0;i<users.length;i++){b.textContent='Restaurando '+(i+1)+'/'+users.length+'…';await restoreUserEntry(users[i])}
+  b.textContent='Restaurar backup completo';toast('Backup completo restaurado: '+users.length+' perfis processados.');
+ }catch(err){console.warn('Restauração geral falhou',err);toast(err.message||'Não foi possível restaurar. Confira as regras do Firebase.')}
+ finally{$('adminRestoreAll').disabled=!loadedAdminBackup||loadedAdminBackup.scope!=='all-users';$('adminRestoreAll').textContent='Restaurar backup completo'}
 };
 $('impBtn').onclick=()=>$('impFile').click();
 $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
