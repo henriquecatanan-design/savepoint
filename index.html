@@ -682,7 +682,7 @@ onAuthStateChanged(auth,u=>{
   me=u.uid;$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
   unsubs.push(onSnapshot(games(me),s=>{mine=s.docs.map(d=>d.data());if(!view)render()},denied));
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
-    if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
+    if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();renderSeason();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
 });
 const AUTH_ERR={
   'auth/unauthorized-domain':'Este endereço não está autorizado. No Firebase: Authentication → Configurações → Domínios autorizados → adicione '+location.hostname,
@@ -955,6 +955,7 @@ $('save').onclick=async()=>{readForm();if(!cur.name){toast('Digite o nome do jog
       const previousHours=num(old.onlineHours)??0,previousXp=num(old.onlineXp)??0;
        if(!snap.exists())seasonDelta.gamesAdded=1;
        if(g.status==='zerado'&&old.status!=='zerado'){seasonDelta.gamesCompleted=1;if(g.dlc)seasonDelta.dlcCompleted=1;if((g.diff||0)>=4)seasonDelta.hardCompleted=1;}
+       const addedHours=Math.max(0,(num(g.hours)||0)-(num(old.hours)||0));if(addedHours>0)seasonDelta.hoursAdded=addedHours;
        if(g.status!=='jogando'&&num(g.rate)!==null&&(old.status==='jogando'||num(old.rate)===null))seasonDelta.reviewsAdded=1;
        if(g.status!=='jogando'&&num(g.rate)===10&&num(old.rate)!==10)seasonDelta.perfectRatings=1;
        if(g.online&&!old.online)seasonDelta.onlineGamesAdded=1;
@@ -969,7 +970,7 @@ $('save').onclick=async()=>{readForm();if(!cur.name){toast('Digite o nome do jog
       tx.set(ref,saved);
     });
     const i=mine.findIndex(x=>x.id===saved.id);if(i>=0)mine[i]=saved;else mine.push(saved);
-    if(awarded>0)seasonDelta.onlineHours=awarded;const hoursBefore=num(cur.hours)??0,hoursAfter=num(saved.hours)??0;if(hoursAfter>hoursBefore)seasonDelta.hoursAdded=hoursAfter-hoursBefore;
+    if(awarded>0)seasonDelta.onlineHours=awarded;
     if(Object.values(seasonDelta).some(v=>v>0)){try{await recordSeasonActivity(seasonDelta)}catch(seasonErr){console.warn('Falha ao registrar temporada',seasonErr)}}
     await pushPlayer();closeModal();
     toast(awarded>0?'Salvo! +'+awarded+' XP pelas novas horas online 🎮':g.status==='zerado'?'GG! +'+gxp(saved)+' XP 🎉':g.status==='abandonado'?'Abandonado… +5 XP pelo esforço 😅':'Jogo salvo na estante!');
