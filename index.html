@@ -524,7 +524,7 @@ const achievementCatalog=[
  {id:'twentyfive-clears',icon:'💫',name:'Coleção de respeito',desc:'Complete 25 jogos.',target:25,value:l=>l.filter(g=>g.status==='zerado').length},
  {id:'fifty-clears',icon:'👑',name:'Meio século de zeramentos',desc:'Complete 50 jogos.',target:50,value:l=>l.filter(g=>g.status==='zerado').length},
  {id:'first-abandon',icon:'🚪',name:'Um até logo?',desc:'Registre um jogo abandonado.',target:1,value:l=>l.filter(g=>g.status==='abandonado').length},
- {id:'five-abandon',icon:'🧯',name:'Rei do Abandono',desc:'Registre cinco jogos abandonados.',target:5,value:l=>l.filter(g=>g.status==='abandonado').length},
+ {id:'five-abandon',icon:'🧯',name:'Rei do Abandono',desc:'Registre pelo menos cinco abandonos e tenha mais abandonos que zeramentos.',target:5,value:l=>{const a=l.filter(g=>g.status==='abandonado').length,z=l.filter(g=>g.status==='zerado').length;return a>=5&&a>z?5:Math.min(a,4)}},
  {id:'hard-three',icon:'💀',name:'Sofredor profissional',desc:'Zere três jogos de dificuldade 4 ou 5.',target:3,value:l=>l.filter(g=>g.status==='zerado'&&(g.diff||0)>=4).length},
  {id:'dlc-three',icon:'🧩',name:'Fiel às DLCs',desc:'Zere três jogos com DLC.',target:3,value:l=>l.filter(g=>g.status==='zerado'&&g.dlc).length},
  {id:'dlc-ten',icon:'🧩',name:'Caçador de expansões',desc:'Zere dez jogos com DLC.',target:10,value:l=>l.filter(g=>g.status==='zerado'&&g.dlc).length},
