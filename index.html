@@ -1020,14 +1020,33 @@ $('share').onclick=async()=>{readForm();if(!cur.name){toast('Digite o nome do jo
   open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')};
 $('png').onclick=async()=>{readForm();if(!cur.name)return;download(await cardPNG(cur),fname(cur));toast('Card baixado!')};
 $('setFav').onclick=async()=>{readForm();try{await pushPlayer({fav:{name:cur.name,img:cur.img||null,nota:cur.rate}});toast('★ Novo melhor jogo de todos!')}catch(e){denied(e)}};
-$('expBtn').onclick=()=>{download(new Blob([JSON.stringify({app:'save-point',v:1,games:mine,fav:players[me]?.fav||null},null,1)],{type:'application/json'}),'backup-save-point.json');toast('Backup baixado!')};
+$('expBtn').onclick=()=>{
+ const p=players[me]||{},backup={app:'save-point',v:2,exportedAt:new Date().toISOString(),games:mine,fav:p.fav||null,nick:p.nick||'',backlog:p.backlog||[],notifications:p.notifications||[],seasonStats:p.seasonStats||{}};
+ download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'backup-save-point-completo.json');toast('Backup completo baixado! Guarde esse arquivo em um lugar seguro.');
+};
 $('impBtn').onclick=()=>$('impFile').click();
 $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
-  try{const j=JSON.parse(await f.text());const gs=(j.games||[]).filter(g=>g&&g.id&&g.name&&ST[g.status]);
-    for(const g of gs){const c={id:String(g.id),name:String(g.name).slice(0,120),status:g.status,rate:num(g.rate),hours:num(g.hours),hltb:num(g.hltb),liked:String(g.liked||'').slice(0,1200),bad:String(g.bad||'').slice(0,1200),dlc:!!g.dlc,dlcs:(g.dlcs||[]).map(String).slice(0,15),img:safeUrl(g.img),year:String(g.year||''),genre:String(g.genre||''),platforms:String(g.platforms||''),diff:Math.max(1,Math.min(5,+g.diff||2)),rawgId:+g.rawgId||null,online:!!g.online,onlineHours:num(g.onlineHours)??0,onlineXp:num(g.onlineXp)??0,updated:+g.updated||Date.now()};
-      await setDoc(doc(games(me),c.id),c);if(!mine.some(x=>x.id===c.id))mine.push(c)}
-    await pushPlayer(j.fav?.name?{fav:{name:String(j.fav.name),img:safeUrl(j.fav.img),nota:num(j.fav.nota)}}:{});toast(gs.length+' jogos restaurados!')}
-  catch(err){toast('Arquivo de backup inválido.')}e.target.value=''};
+ try{
+  const j=JSON.parse(await f.text());if(j.app!=='save-point'||!Array.isArray(j.games))throw new Error('Backup inválido');
+  const gs=j.games.filter(g=>g&&g.id&&g.name&&ST[g.status]);let restored=0;
+  for(const g of gs){
+   const c={id:String(g.id),name:String(g.name).slice(0,120),status:g.status,rate:num(g.rate),hours:num(g.hours),hltb:num(g.hltb),liked:String(g.liked||'').slice(0,1200),bad:String(g.bad||'').slice(0,1200),dlc:!!g.dlc,dlcs:(g.dlcs||[]).map(String).slice(0,15),img:safeUrl(g.img),year:String(g.year||''),genre:String(g.genre||''),platforms:String(g.platforms||''),diff:Math.max(1,Math.min(5,+g.diff||2)),rawgId:+g.rawgId||null,online:!!g.online,onlineHours:num(g.onlineHours)??0,onlineXp:num(g.onlineXp)??0,updated:+g.updated||Date.now()};
+   await setDoc(doc(games(me),c.id),c);const at=mine.findIndex(x=>x.id===c.id);if(at>=0)mine[at]=c;else mine.push(c);restored++;
+  }
+  const current=players[me]||{},backlog=[...(current.backlog||[])],known=new Set(backlog.map(x=>String(x.name||'').trim().toLowerCase()));
+  (Array.isArray(j.backlog)?j.backlog:[]).forEach(x=>{if(!x||!x.name)return;const name=String(x.name).slice(0,120),key=name.trim().toLowerCase();if(known.has(key))return;known.add(key);backlog.push({id:String(x.id||crypto.randomUUID()),name,rawgId:+x.rawgId||null,img:safeUrl(x.img),year:String(x.year||''),owned:!!x.owned,maxPriceBRL:x.owned?null:num(x.maxPriceBRL),added:+x.added||Date.now(),purchasedAt:+x.purchasedAt||null})});
+  const seasonStats={...(current.seasonStats||{})};
+  if(j.seasonStats&&typeof j.seasonStats==='object')Object.entries(j.seasonStats).forEach(([key,data])=>{if(!/^\\d{4}-T[1-4]$/.test(key)||!data||typeof data!=='object')return;const merged={...(seasonStats[key]||{})};Object.entries(data).forEach(([field,value])=>{if(Number.isFinite(Number(value)))merged[field]=Math.max(Number(merged[field])||0,Number(value))});seasonStats[key]=merged});
+  const notices=[...(current.notifications||[])],noticeKeys=new Set(notices.map(x=>x.key));
+  (Array.isArray(j.notifications)?j.notifications:[]).forEach(n=>{if(!n||!n.key||noticeKeys.has(n.key))return;const url=safeUrl(n.url);notices.push({...n,key:String(n.key),name:String(n.name||'Oferta').slice(0,120),url,read:!!n.read});noticeKeys.add(n.key)});
+  const extra={backlog,seasonStats,notifications:notices.slice(-30)};
+  if(typeof j.nick==='string'&&j.nick.trim())extra.nick=j.nick.trim().slice(0,20);
+  if(j.fav?.name)extra.fav={name:String(j.fav.name).slice(0,120),img:safeUrl(j.fav.img),nota:num(j.fav.nota)};
+  await pushPlayer(extra);players[me]={...(players[me]||{}),...extra};
+  render();renderNotifications();renderSeason();toast('Backup restaurado! '+restored+' jogos e dados extras recuperados.');
+ }catch(err){console.warn('Falha ao restaurar backup',err);toast('Não consegui restaurar. Confira se o arquivo é um backup válido do SAVE POINT.')}
+ e.target.value='';
+};
 window.__spReady=true;
 </script>
 </body>
