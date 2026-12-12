@@ -99,6 +99,7 @@ a{color:var(--cy)}
 .st .j b{color:var(--cy)}.st .z b{color:var(--ok)}.st .a b{color:var(--no)}.st .h b{color:var(--xp)}
 .fav{padding:18px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center;border-color:rgba(255,46,136,.5);box-shadow:0 0 30px rgba(255,46,136,.12)}
 .fav .lbl{font:9px var(--pix);color:var(--mg);line-height:1.6}
+.season-trophy-shelf{grid-column:1/-1;padding:16px}.profile-trophy-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.profile-trophy-head b{font:700 16px var(--hd);color:var(--xp)}.profile-trophy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.profile-trophy{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid rgba(180,255,57,.35);border-radius:12px;background:rgba(180,255,57,.06)}.profile-trophy>span{font-size:27px}.profile-trophy b,.profile-trophy small{display:block}.profile-trophy b{font-size:12px}.profile-trophy small{font-size:11px;color:var(--mut);margin-top:3px}.profile-trophy.secret{border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.05)}
 .fav h2{font-size:clamp(22px,3vw,30px);margin:8px 0}
 @media(max-width:900px){.hud{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.card-me{grid-template-columns:minmax(0,1fr)}.card-me .av{justify-self:start}.st{grid-template-columns:repeat(2,minmax(0,1fr))}.fav{grid-template-columns:96px minmax(0,1fr)}}
@@ -253,6 +254,7 @@ textarea{min-height:84px;resize:vertical}
     <div id="favWhy" class="note"></div>
    </div>
   </section>
+  <section class="panel season-trophy-shelf" id="profileSeasonTrophies"></section>
  </div>
 
  <!-- INÍCIO -->
@@ -488,9 +490,14 @@ function go(v){
 /* ---------- render ---------- */
 function coverHTML(g){const u=safeUrl(g?.img);return `<div class="cover">${u?`<img alt="" loading="lazy" referrerpolicy="no-referrer" src="${esc(u)}">`:`<span>${esc(g?.name||'')}</span>`}</div>`}
 const gameCard=g=>`<button class="g" data-id="${esc(g.id)}">${coverHTML(g)}<div class="in"><h3>${esc(g.name)}</h3><span class="chip c-${esc(g.status)}">${(ST[g.status]||'').toUpperCase()}${g.dlc?' +DLC':''}</span><div class="meta">${g.status!=='jogando'&&num(g.rate)!=null?`<span>⭐ ${g.rate}</span>`:''}${num(g.hours)!=null?`<span>⏱ ${g.hours}h</span>`:''}${gxp(g)?`<span style="color:var(--xp)">+${gxp(g)} XP</span>`:''}</div></div></button>`;
+function renderProfileSeasonTrophies(p){
+ const host=$('profileSeasonTrophies');if(!host)return;const records=p.seasonStats||{},keys=Object.keys(records).filter(k=>/^\d{4}-T[1-4]$/.test(k)).sort().reverse(),earned=[];
+ keys.forEach(k=>{const[y,q]=k.split('-T').map(Number),meta=seasonCatalog[q-1];if(!meta)return;const st=seasonState({meta},records[k]);if(st.complete)earned.push({y,q,meta,secret:st.secret.done})});
+ host.innerHTML='<div class="profile-trophy-head"><div><b>🏅 VITRINE DE TEMPORADAS</b><div class="note">Medalhas conquistadas nas temporadas do SAVE POINT</div></div><strong>'+earned.length+' 🏆</strong></div>'+(earned.length?'<div class="profile-trophy-grid">'+earned.map(x=>'<article class="profile-trophy"><span>'+x.meta.icon+'</span><div><b>'+x.y+' · Temporada '+x.q+'</b><small>'+esc(x.meta.theme)+' · 3/3 desafios'+(x.secret?' · 🗝️ Segredo':'')+'</small></div></article>').join('')+'</div>':'<div class="empty" style="padding:18px"><b>Nenhuma medalha ainda</b>Complete os três desafios de uma temporada para exibir sua primeira taça aqui.</div>');
+}
 function renderProfile(){
   const list=view?shown:mine,s=stats(list),p=players[view||me]||{};
-  const displayName=p.nick||p.name||'Jogador';$('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
+  const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);$('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
   $('editNick').classList.toggle('hide',!!view);
   const ph=safeUrl(p.photo);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
