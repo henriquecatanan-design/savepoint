@@ -585,7 +585,7 @@ function reviewCard(r){
     <div class="review-game">${coverHTML(r)}<div><h3>${esc(r.name)}</h3><div class="review-meta">${num(r.rate)!=null?`<span>⭐ ${r.rate}/10</span>`:''}${num(r.hours)!=null?`<span>⏱ ${r.hours}h</span>`:''}${r.dlc?'<span>🧩 Com DLC</span>':''}</div></div></div>
     ${r.liked?`<div class="review-note">👍 ${esc(r.liked)}</div>`:''}
     ${r.bad?`<div class="review-note">${r.status==='abandonado'?'🚪 Abandonou porque:':'👎 Ponto negativo: '}${esc(r.bad)}</div>`:''}
-    <div class="review-actions"><span>${r.recommend?'👍 Recomenda':'👎 Não recomenda'}</span><span>${r.year?esc(r.year):''}</span></div>
+    <div class="review-actions"><span>${r.recommend===true?'👍 Recomenda':r.recommend===false?'👎 Não recomenda':'Recomendação não informada'}</span><span>${r.year?esc(r.year):''}</span></div>
   </article>`;
 }
 async function loadFriendReviews(){
@@ -653,7 +653,7 @@ function fill(){
   $('save').classList.toggle('hide',ro);$('del').classList.toggle('hide',ro||!!g._new);$('setFav').classList.toggle('hide',ro||!!g._new);
   if(ro){
     $('ro').innerHTML=`<div class="two" style="margin-top:0"><div>${coverHTML(g)}</div><div><span class="chip c-${esc(g.status)}">${ST[g.status].toUpperCase()}${g.dlc?' +DLC':''}</span><div class="info" style="margin-top:10px">${infoHTML(g)}</div>
-    ${g.status!=='jogando'&&num(g.rate)!=null?`<p><b>Nota:</b> ${g.rate}/10</p>`:''}${g.status!=='jogando'?`<p><b>Recomendação:</b> ${g.recommend?'👍 Recomenda':'👎 Não recomenda'}</p>`:''}${num(g.hours)!=null?`<p><b>Tempo real:</b> ${g.hours}h</p>`:''}</div></div>
+    ${g.status!=='jogando'&&num(g.rate)!=null?`<p><b>Nota:</b> ${g.rate}/10</p>`:''}${g.status!=='jogando'&&g.recommend!==undefined?`<p><b>Recomendação:</b> ${g.recommend?'👍 Recomenda':'👎 Não recomenda'}</p>`:''}${num(g.hours)!=null?`<p><b>Tempo real:</b> ${g.hours}h</p>`:''}</div></div>
     ${g.liked?`<p><b>👍 Gostou:</b> ${esc(g.liked)}</p>`:''}${g.bad?`<p><b>${g.status==='abandonado'?'🚪 Por que largou':'👎 Ponto negativo'}:</b> ${esc(g.bad)}</p>`:''}`;
     return;
   }
