@@ -354,6 +354,7 @@ textarea{min-height:84px;resize:vertical}
    <div class="fld"><label for="bad" id="badL">Ponto negativo</label><textarea id="bad" maxlength="1200"></textarea></div>
   </div>
   <div id="ro" class="ro hide"></div>
+  <div id="modalFriendReviews" class="hide" style="margin-top:16px"></div>
   <div class="acts">
    <button class="pri" id="save">Salvar</button>
    <button class="wa" id="share">Compartilhar</button>
@@ -676,8 +677,8 @@ function readForm(){
   cur.liked=$('liked').value.trim().slice(0,1200);cur.bad=$('bad').value.trim().slice(0,1200);cur.recommend=$('recommend').checked;
   cur.dlc=!$('dlcF').classList.contains('hide')&&$('dlcChk').checked;
 }
-function openModal(g){cur=g;$('sug').classList.add('hide');fill();$('ov').classList.remove('hide');document.body.style.overflow='hidden';if(!view&&g._new)setTimeout(()=>$('gname').focus(),50)}
-function closeModal(){$('ov').classList.add('hide');document.body.style.overflow='';if(ac)ac.abort()}
+function openModal(g){cur=g;$('sug').classList.add('hide');fill();$('ov').classList.remove('hide');document.body.style.overflow='hidden';loadModalFriendReviews(g);if(!view&&g._new)setTimeout(()=>$('gname').focus(),50)}
+function closeModal(){modalReviewToken++;$('modalFriendReviews').classList.add('hide');$('ov').classList.add('hide');document.body.style.overflow='';if(ac)ac.abort()}
 
 /* ---------- compartilhar ---------- */
 function shareText(g){
@@ -754,6 +755,29 @@ async function loadBacklogFriendPreview(selected){
     return;
   }
   host.innerHTML=`<div class="backlog-preview"><div class="backlog-preview-head"><b>🎮 A galera já conhece esse jogo!</b><span class="note">${found.length} avaliação(ões)</span></div><div class="backlog-preview-list">${found.slice(0,8).map(backlogPreviewItem).join('')}</div>${found.length>8?'<p class="note">Mostrando as 8 avaliações mais recentes.</p>':''}${failed?'<p class="note">Algumas estantes não puderam ser consultadas.</p>':''}</div>`;
+}
+let modalReviewToken=0;
+async function loadModalFriendReviews(selected){
+  const host=$('modalFriendReviews'),token=++modalReviewToken;
+  host.classList.add('hide');host.innerHTML='';
+  if(view||!selected||!selected.name)return;
+  host.classList.remove('hide');
+  host.innerHTML='<div class="backlog-preview"><b>🎮 O que seus amigos acharam deste jogo?</b><p class="note">Consultando as avaliações…</p></div>';
+  const ids=Object.keys(players).filter(id=>id!==me);
+  if(!ids.length){host.innerHTML='<div class="backlog-preview"><b>🎮 Avaliações dos amigos</b><p class="note">Ainda não há amigos na sua galera.</p></div>';return}
+  const results=await Promise.allSettled(ids.map(async uid=>{
+    const snap=await getDocs(games(uid)),p=players[uid]||{};
+    return snap.docs.map(d=>({...d.data(),player:p,playerId:uid})).filter(g=>{
+      if(g.status==='jogando'||!g.status||num(g.rate)===null)return false;
+      const sameId=selected.rawgId&&g.rawgId&&String(selected.rawgId)===String(g.rawgId);
+      const sameName=normalizeGameName(g.name)===normalizeGameName(selected.name);
+      return sameId||(!g.rawgId&&sameName);
+    });
+  }));
+  if(token!==modalReviewToken||!document.getElementById('ov')||$('ov').classList.contains('hide'))return;
+  const found=results.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const failed=results.filter(x=>x.status==='rejected').length;
+  host.innerHTML=`<div class="backlog-preview"><div class="backlog-preview-head"><b>🎮 O que seus amigos acharam deste jogo?</b><span class="note">${found.length} avaliação(ões)</span></div>${found.length?'<div class="backlog-preview-list">'+found.slice(0,6).map(backlogPreviewItem).join('')+'</div>':`<p class="note">${failed?'Não consegui consultar algumas estantes. Confira as permissões de leitura dos amigos no Firebase.':'Ninguém da galera avaliou este jogo ainda.'}</p>`}${found.length>6?'<p class="note">Mostrando as 6 avaliações mais recentes.</p>':''}${failed&&found.length?'<p class="note">Algumas estantes não puderam ser consultadas.</p>':''}</div>`;
 }
 async function saveBacklog(list){await setDoc(doc(fs,'users',me),{backlog:list,updated:Date.now()},{merge:true});players[me]={...(players[me]||{}),backlog:list};renderBacklog()}
 $('backlogAdd').onclick=async()=>{const name=$('backlogName').value.trim().slice(0,120);if(!name){toast('Digite o nome do jogo.');$('backlogName').focus();return}const list=[...(players[me]?.backlog||[])];const owned=$('backlogOwned').checked,price=num($('backlogPrice').value);if(!owned&&price===null){toast('Informe o preço máximo em reais.');$('backlogPrice').focus();return}if(list.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast('Esse jogo já está na lista.');return}list.push({id:crypto.randomUUID(),name,rawgId:Number($('backlogName').dataset.rawgId)||null,img:$('backlogName').dataset.img||null,year:$('backlogName').dataset.year||'',owned,maxPriceBRL:owned?null:price,added:Date.now()});try{await saveBacklog(list);$('backlogName').value='';delete $('backlogName').dataset.rawgId;delete $('backlogName').dataset.img;delete $('backlogName').dataset.year;$('backlogSug').classList.add('hide');$('backlogFriendPreview').classList.add('hide');$('backlogFriendPreview').innerHTML='';$('backlogOwned').checked=false;$('backlogPrice').value='';toast('Adicionado aos próximos jogos!')}catch(e){denied(e)}};
