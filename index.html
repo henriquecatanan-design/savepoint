@@ -850,8 +850,8 @@ async function loadCommunityActivity(){
  const failed=results.filter(x=>x.status==='rejected').length;
  if(failed)host.insertAdjacentHTML('beforeend','<p class="note" style="grid-column:1/-1">Algumas estantes não puderam ser consultadas. Confira as permissões de leitura no Firebase.</p>');
 }
-function normalizeGameName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-function compareGameKey(g){return 'name:'+normalizeGameName(g.name)}
+function normalizeCompareGameName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function compareGameKey(g){return 'name:'+normalizeCompareGameName(g.name)}
 function renderLibraryCompareOptions(){
  const sel=$('libraryCompareFriend');if(!sel)return;
  const current=sel.value,ids=Object.keys(players).filter(uid=>uid!==me);
@@ -865,7 +865,7 @@ async function loadLibraryCompare(){
  host.innerHTML='<div class="empty">Comparando sua estante com a de '+esc(nick)+'…</div>';
  try{
   const snap=await getDocs(games(uid)),friendGames=snap.docs.map(d=>d.data()),ownList=mine.filter(g=>g.name),friendList=friendGames.filter(g=>g.name);
-  const sameGame=(a,b)=>!!(a.rawgId&&b.rawgId&&String(a.rawgId)===String(b.rawgId))||normalizeGameName(a.name)===normalizeGameName(b.name);
+  const sameGame=(a,b)=>!!(a.rawgId&&b.rawgId&&String(a.rawgId)===String(b.rawgId))||normalizeCompareGameName(a.name)===normalizeCompareGameName(b.name);
   const shared=[],onlyMine=[],onlyFriend=[],matchedFriend=new Set();
   ownList.forEach(g=>{const index=friendList.findIndex((f,i)=>!matchedFriend.has(i)&&sameGame(g,f));if(index>=0){matchedFriend.add(index);shared.push({mine:g,friend:friendList[index]})}else onlyMine.push(g)});
   friendList.forEach((g,i)=>{if(!matchedFriend.has(i))onlyFriend.push(g)});
