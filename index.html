@@ -203,6 +203,9 @@ textarea{min-height:84px;resize:vertical}
 .del{color:var(--no);margin-left:auto}
 .ro p{margin:6px 0 0;white-space:pre-wrap}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--xp);box-shadow:0 0 20px rgba(180,255,57,.25);padding:12px 18px;border-radius:12px;z-index:20;font-size:14px;max-width:90vw}
+.profile-insights{grid-column:1/-1;padding:16px}.insight-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.insight-head b{display:block;color:var(--cy);font:700 15px var(--hd)}.insight-head small{display:block;color:var(--mut);font-size:11px;margin-top:3px}.insight-head>strong{color:var(--xp)}.insight-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.insight-stats article{padding:11px;border-radius:11px;background:var(--panel2);border:1px solid var(--line)}.insight-stats b,.insight-stats small{display:block}.insight-stats b{font:700 18px var(--hd);color:var(--xp)}.insight-stats small{font-size:10px;color:var(--mut)}.insight-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.insight-columns h3{font-size:13px;margin-bottom:7px}.insight-row{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:5px;border-radius:8px;background:var(--panel2);font-size:12px}.insight-row b{color:var(--cy)}.insight-top{margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:var(--mut)}.insight-top b{color:var(--ink)}
+@media(max-width:640px){.wrap{padding:0 12px}.nav .wrap{gap:8px;padding-top:8px}.logo{font-size:10px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.tabs button{padding:0 5px;font-size:11px;min-height:40px}.me-mini button{padding:0 10px}.sech h2{font-size:20px}.sech h2 small{font-size:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.g .in{padding:8px}.g h3{font-size:13px}.rank button{grid-template-columns:34px 38px minmax(0,1fr);gap:8px;padding:9px}.rank img,.rank .ini{width:38px;height:38px}.rank .lv{grid-column:3}.galera-pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px}.galera-pages button{padding:0 5px;font-size:10px;min-height:40px}.community-activity,.reviews,.deals,.news{grid-template-columns:1fr}.activity-card{grid-template-columns:58px minmax(0,1fr)}.activity-card .cover{width:58px}.challenge-form{grid-template-columns:1fr}.challenge-form button{grid-column:1}.notify-panel{right:8px;top:66px;width:calc(100vw - 16px);max-height:75vh}.bar2{gap:7px}.bar2 #q{width:100%;flex:1}.insight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-columns{grid-template-columns:1fr}.profile-insights{padding:12px}.fav{grid-template-columns:82px minmax(0,1fr);gap:10px}.fav h2{font-size:19px}.st{gap:7px}.st div{padding:9px}.st b{font-size:13px}.empty{padding:28px 9px}}
+@media(max-width:380px){.tabs button{font-size:10px}.logo{font-size:9px}.me-mini{gap:4px}.me-mini button{padding:0 7px;font-size:12px}.profile-compact{grid-template-columns:48px minmax(0,1fr);padding:12px}.profile-compact-avatar{width:48px;height:48px}.insight-stats b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -290,6 +293,7 @@ textarea{min-height:84px;resize:vertical}
    </div>
   </section>
   <section class="panel season-trophy-shelf" id="profileSeasonTrophies"></section>
+  <section class="panel profile-insights" id="profileInsights"></section>
  </div>
   <div class="bar2">
    <div class="pill" id="filt" style="flex:1">
@@ -552,9 +556,18 @@ function renderProfileSeasonTrophies(p){
  keys.forEach(k=>{const[y,q]=k.split('-T').map(Number),meta=seasonCatalog[q-1];if(!meta)return;const st=seasonState({meta},records[k]);if(st.complete)earned.push({y,q,meta,secret:st.secret.done})});
  host.innerHTML='<div class="profile-trophy-head"><div><b>🏅 VITRINE DE TEMPORADAS</b><div class="note">Medalhas conquistadas nas temporadas do SAVE POINT</div></div><strong>'+earned.length+' 🏆</strong></div>'+(earned.length?'<div class="profile-trophy-grid">'+earned.map(x=>'<article class="profile-trophy"><span>'+x.meta.icon+'</span><div><b>'+x.y+' · Temporada '+x.q+'</b><small>'+esc(x.meta.theme)+' · 3/3 desafios'+(x.secret?' · 🗝️ Segredo':'')+'</small></div></article>').join('')+'</div>':'<div class="empty" style="padding:18px"><b>Nenhuma medalha ainda</b>Complete os três desafios de uma temporada para exibir sua primeira taça aqui.</div>');
 }
+function renderProfileInsights(list){
+ const host=$('profileInsights');if(!host)return;
+ const games=list||[],rated=games.filter(g=>g.status!=='jogando'&&num(g.rate)!==null),avg=rated.length?(rated.reduce((a,g)=>a+Number(g.rate),0)/rated.length).toFixed(1):'—';
+ const countBy=key=>{const map={};games.forEach(g=>String(g[key]||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>map[x]=(map[x]||0)+1));return Object.entries(map).sort((a,b)=>b[1]-a[1]).slice(0,4)};
+ const genres=countBy('genre'),platforms=countBy('platforms'),topHours=[...games].filter(g=>num(g.hours)>0).sort((a,b)=>(Number(b.hours)||0)-(Number(a.hours)||0))[0];
+ const total=games.length,completed=games.filter(g=>g.status==='zerado').length,rate=total?Math.round(completed/total*100):0;
+ const rows=items=>items.length?items.map(([name,n])=>'<div class="insight-row"><span>'+esc(name)+'</span><b>'+n+'</b></div>').join(''):'<div class="note">Ainda sem dados suficientes.</div>';
+ host.innerHTML='<div class="insight-head"><div><b>📊 RAIO-X DA ESTANTE</b><small>Estatísticas calculadas a partir dos seus jogos registrados</small></div><strong>'+total+' jogos</strong></div><div class="insight-stats"><article><b>'+avg+'</b><small>Nota média</small></article><article><b>'+rate+'%</b><small>Taxa de zeramento</small></article><article><b>'+rated.length+'</b><small>Jogos avaliados</small></article><article><b>'+Math.round(games.reduce((a,g)=>a+(num(g.onlineHours)||0),0))+'h</b><small>Horas online</small></article></div><div class="insight-columns"><div><h3>Gêneros mais jogados</h3>'+rows(genres)+'</div><div><h3>Plataformas da coleção</h3>'+rows(platforms)+'</div></div><div class="insight-top">'+(topHours?'<span>⏱️ Maior dedicação: <b>'+esc(topHours.name)+'</b> · '+Number(topHours.hours)+'h</span>':'<span>Registre as horas dos jogos para descobrir sua maior dedicação.</span>')+'</div>';
+}
 function renderProfile(){
   const list=view?shown:mine,p=players[view||me]||{},s=stats(list,p.challengeBonusXp||0);
-  const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);
+  const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);renderProfileInsights(list);
   const compactPhoto=safeUrl(p.photo);
   $('compactAvatar').innerHTML=compactPhoto?'<img alt="" src="'+esc(compactPhoto)+'" referrerpolicy="no-referrer">':esc((displayName[0]||'?').toUpperCase());
   $('compactName').textContent=displayName;$('compactLevel').textContent='LV '+s.lv.L;$('compactTitle').textContent=s.title;
