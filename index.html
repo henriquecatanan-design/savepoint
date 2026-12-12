@@ -336,7 +336,7 @@ textarea{min-height:84px;resize:vertical}
   </section>
   <section class="sec galera-page" data-galera-page="desafios">
    <div class="sech"><h2><small>&gt; DESAFIOS DA GALERA</small>Desafie um amigo</h2><button id="refreshFriendChallenges" type="button">↻ Atualizar</button></div>
-   <div class="panel challenge-create"><p class="note">Convide alguém para zerar um jogo. O desafio aparece para os dois e a conclusão é reconhecida quando o jogo fica como Zerado na estante do participante.</p><div class="challenge-form"><label for="challengeFriend">Amigo</label><select id="challengeFriend"><option value="">Selecione um amigo…</option></select><label for="challengeGame">Jogo do desafio</label><input id="challengeGame" type="text" maxlength="120" placeholder="Ex.: The Witcher 3"><button id="sendFriendChallenge" class="pri" type="button">⚔️ Enviar desafio</button></div></div>
+   <div class="panel challenge-create"><p class="note">Convide alguém para zerar um jogo. Ao concluir e registrar na estante depois de aceitar, o jogador recebe 50 XP e uma vitória no histórico de desafios.</p><div class="challenge-form"><label for="challengeFriend">Amigo</label><select id="challengeFriend"><option value="">Selecione um amigo…</option></select><label for="challengeGame">Jogo do desafio</label><input id="challengeGame" type="text" maxlength="120" placeholder="Ex.: The Witcher 3"><button id="sendFriendChallenge" class="pri" type="button">⚔️ Enviar desafio</button></div></div>
    <div id="friendChallenges" class="challenge-list"><div class="empty"><b>Nenhum desafio por enquanto</b>Escolha um amigo e envie o primeiro desafio!</div></div><p class="note">Cada jogador registra suas respostas no próprio perfil. Não são necessárias novas permissões no Firebase.</p>
   </section>
   <section class="sec galera-page" data-galera-page="biblioteca">
@@ -482,9 +482,9 @@ function gxp(g){
   let x=(40+h*4)*(0.6+d*0.2);if(g.dlc)x*=1.35;return Math.round(x);
 }
 function level(xp){let L=1,need=100;while(xp>=need){xp-=need;L++;need=100+(L-1)*60}return{L,into:xp,need}}
-function stats(list){
+function stats(list,bonusXp=0){
   const z=list.filter(g=>g.status==='zerado'),a=list.filter(g=>g.status==='abandonado'),j=list.filter(g=>g.status==='jogando');
-  const completionXp=list.reduce((s,g)=>s+gxp(g),0),onlineXp=list.reduce((s,g)=>s+(num(g.onlineXp)||0),0),xp=completionXp+onlineXp,lv=level(xp),hrs=list.reduce((s,g)=>s+(num(g.hours)||0),0);
+  const completionXp=list.reduce((s,g)=>s+gxp(g),0),onlineXp=list.reduce((s,g)=>s+(num(g.onlineXp)||0),0),xp=completionXp+onlineXp+Math.max(0,num(bonusXp)||0),lv=level(xp),hrs=list.reduce((s,g)=>s+(num(g.hours)||0),0);
   const rated=list.filter(g=>g.status!=='jogando'&&num(g.rate)!=null),avg=rated.length?rated.reduce((s,g)=>s+g.rate,0)/rated.length:null;
   const Z=z.length,A=a.length;let title;
   if(!list.length)title='Recruta sem save';
@@ -548,20 +548,20 @@ function renderProfileSeasonTrophies(p){
  host.innerHTML='<div class="profile-trophy-head"><div><b>🏅 VITRINE DE TEMPORADAS</b><div class="note">Medalhas conquistadas nas temporadas do SAVE POINT</div></div><strong>'+earned.length+' 🏆</strong></div>'+(earned.length?'<div class="profile-trophy-grid">'+earned.map(x=>'<article class="profile-trophy"><span>'+x.meta.icon+'</span><div><b>'+x.y+' · Temporada '+x.q+'</b><small>'+esc(x.meta.theme)+' · 3/3 desafios'+(x.secret?' · 🗝️ Segredo':'')+'</small></div></article>').join('')+'</div>':'<div class="empty" style="padding:18px"><b>Nenhuma medalha ainda</b>Complete os três desafios de uma temporada para exibir sua primeira taça aqui.</div>');
 }
 function renderProfile(){
-  const list=view?shown:mine,s=stats(list),p=players[view||me]||{};
+  const list=view?shown:mine,p=players[view||me]||{},s=stats(list,p.challengeBonusXp||0);
   const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);
   const compactPhoto=safeUrl(p.photo);
   $('compactAvatar').innerHTML=compactPhoto?'<img alt="" src="'+esc(compactPhoto)+'" referrerpolicy="no-referrer">':esc((displayName[0]||'?').toUpperCase());
   $('compactName').textContent=displayName;$('compactLevel').textContent='LV '+s.lv.L;$('compactTitle').textContent=s.title;
   $('compactXpBar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('compactXpText').textContent=s.xp+' XP · faltam '+(s.lv.need-s.lv.into)+' XP para o próximo nível';
-  $('compactBadges').innerHTML=s.badges.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join('');
+  const challengeWins=(p.challengeWins||[]).length,profileBadges=[...s.badges,...(challengeWins?['⚔️ '+challengeWins+' desafio(s) vencido(s)']:[])];$('compactBadges').innerHTML=profileBadges.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join('');
 $('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
   $('editNick').classList.toggle('hide',!!view);
   const ph=safeUrl(p.photo);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('xptxt').textContent=`${s.xp} XP · ${s.completionXp} de jogos concluídos + ${s.onlineXp} online · faltam ${s.lv.need-s.lv.into} XP para o LV ${s.lv.L+1}`;
-  $('badges').innerHTML=s.badges.map(x=>`<span>${esc(x)}</span>`).join('');
+  $('badges').innerHTML=profileBadges.map(x=>`<span>${esc(x)}</span>`).join('');
   $('sJog').textContent=s.J;$('sZer').textContent=s.Z;$('sAba').textContent=s.A;$('sHrs').textContent=Math.round(s.hrs)+'h';
   const f=p.fav;$('favCover').innerHTML=coverHTML(f||{name:'?'});
   $('favName').textContent=f?.name||'Ainda não escolhido';
@@ -760,7 +760,7 @@ const games=u=>collection(fs,'users',u,'games');async function loadAchievementCo
 }
 
 async function pushPlayer(extra={}){
-  const s=stats(mine),u=auth.currentUser;
+  const bonus=Math.max(0,num(extra.challengeBonusXp??players[me]?.challengeBonusXp)||0),s=stats(mine,bonus),u=auth.currentUser;
   await setDoc(doc(fs,'users',me),{name:u.displayName||'Jogador',photo:u.photoURL||null,xp:s.xp,completionXp:s.completionXp,onlineXp:s.onlineXp,L:s.lv.L,Z:s.Z,A:s.A,J:s.J,title:s.title,updated:Date.now(),...extra},{merge:true});
 }
 function denied(e){
@@ -913,17 +913,34 @@ function showGaleraPage(page){
 }
 function normalizeChallengeName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
 function challengeResponseFor(c){return (players[c.toUid]?.challengeResponses||[]).find(r=>r.challengeId===c.id)||null}
-function challengeGameCompleted(c,r,list){if(!r||r.status!=='accepted')return false;const acceptedAt=Number(r.acceptedAt)||0;return list.some(g=>g.status==='zerado'&&(c.rawgId&&g.rawgId?String(c.rawgId)===String(g.rawgId):normalizeChallengeName(g.name)===normalizeChallengeName(c.game))&&(Number(g.updated)||0)>=acceptedAt)}
+function challengeGameCompleted(c,r,list){if(!r||r.status!=='accepted')return false;if(r.completedAt)return true;const acceptedAt=Number(r.acceptedAt)||0;return list.some(g=>g.status==='zerado'&&(c.rawgId&&g.rawgId?String(c.rawgId)===String(g.rawgId):normalizeChallengeName(g.name)===normalizeChallengeName(c.game))&&(Number(g.updated)||0)>=acceptedAt)}
 function renderChallengeFriendOptions(){const sel=$('challengeFriend');if(!sel)return;const current=sel.value,ids=Object.keys(players).filter(uid=>uid!==me);sel.innerHTML='<option value="">Selecione um amigo…</option>'+ids.map(uid=>{const p=players[uid]||{};return '<option value="'+esc(uid)+'">'+esc(p.nick||p.name||'Jogador')+'</option>'}).join('');if(ids.includes(current))sel.value=current}
+async function awardCompletedChallenges(){
+ const responses=[...(players[me]?.challengeResponses||[])],wins=[...(players[me]?.challengeWins||[])];let bonus=Math.max(0,num(players[me]?.challengeBonusXp)||0),changed=false;
+ for(const r of responses){
+  if(r.status!=='accepted'||r.rewarded)continue;
+  const c=(players[r.fromUid]?.challengeOutbox||[]).find(x=>x.id===r.challengeId);if(!c)continue;
+  if(!challengeGameCompleted(c,r,mine))continue;
+  const completedAt=Date.now(),reward=50;
+  r.completedAt=completedAt;r.rewarded=true;r.rewardXp=reward;
+  wins.unshift({challengeId:r.challengeId,game:c.game,fromUid:r.fromUid,completedAt,rewardXp:reward});
+  bonus+=reward;changed=true;
+ }
+ if(!changed)return false;
+ const nextWins=wins.slice(0,100),nextResponses=responses.slice(0,100);
+ await pushPlayer({challengeResponses:nextResponses,challengeWins:nextWins,challengeBonusXp:bonus});
+ players[me]={...(players[me]||{}),challengeResponses:nextResponses,challengeWins:nextWins,challengeBonusXp:bonus,xp:stats(mine,bonus).xp};
+ renderProfile();renderRank();return true;
+}
 async function loadFriendChallenges(){
- const host=$('friendChallenges');if(!host)return;host.innerHTML='<div class="empty">Atualizando desafios…</div>';renderChallengeFriendOptions();
+ const host=$('friendChallenges');if(!host)return;host.innerHTML='<div class="empty">Atualizando desafios…</div>';renderChallengeFriendOptions();try{await awardCompletedChallenges()}catch(err){console.warn('Não foi possível registrar a recompensa do desafio',err)}
  const incoming=Object.keys(players).flatMap(uid=>(players[uid]?.challengeOutbox||[]).filter(c=>c.toUid===me).map(c=>({...c,fromUid:uid,direction:'received'})));
  const outgoing=(players[me]?.challengeOutbox||[]).map(c=>({...c,fromUid:me,direction:'sent'}));
  const all=[...incoming,...outgoing].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
  if(!all.length){host.innerHTML='<div class="empty"><b>Nenhum desafio por enquanto</b>Escolha um amigo e envie o primeiro desafio!</div>';return}
  const targetIds=[...new Set(outgoing.map(c=>c.toUid))],gameLists={};
  await Promise.all(targetIds.map(async uid=>{try{const snap=await getDocs(games(uid));gameLists[uid]=snap.docs.map(d=>d.data())}catch(e){gameLists[uid]=[]}}));
- host.innerHTML=all.map(c=>{const from=players[c.fromUid]||{},to=players[c.toUid]||{},fromName=from.nick||from.name||'Jogador',toName=to.nick||to.name||'Jogador',response=c.direction==='received'?(players[me]?.challengeResponses||[]).find(r=>r.challengeId===c.id):challengeResponseFor(c),completed=challengeGameCompleted(c,response,c.direction==='received'?mine:(gameLists[c.toUid]||[])),state=completed?'🏆 Desafio concluído':response?.status==='accepted'?'🤝 Aceito · aguardando zeramento':'⏳ Aguardando resposta',accept=c.direction==='received'&&!response?'<button type="button" data-accept-challenge="'+esc(c.id)+'" data-from="'+esc(c.fromUid)+'">Aceitar desafio</button>':'';return '<article class="challenge-card"><div class="challenge-card-head"><b>⚔️ '+esc(c.game||'Jogo')+'</b><span class="challenge-state">'+state+'</span></div><small>'+(c.direction==='received'?'Desafio enviado por '+esc(fromName):'Você desafiou '+esc(toName))+' · '+(c.createdAt?new Date(c.createdAt).toLocaleDateString('pt-BR'):'')+'</small>'+accept+'</article>'}).join('');
+ host.innerHTML=all.map(c=>{const from=players[c.fromUid]||{},to=players[c.toUid]||{},fromName=from.nick||from.name||'Jogador',toName=to.nick||to.name||'Jogador',response=c.direction==='received'?(players[me]?.challengeResponses||[]).find(r=>r.challengeId===c.id):challengeResponseFor(c),completed=challengeGameCompleted(c,response,c.direction==='received'?mine:(gameLists[c.toUid]||[])),state=completed?'🏆 Concluído · '+(response?.rewardXp||50)+' XP'+(response?.rewarded?' · recompensa recebida':''):response?.status==='accepted'?'🤝 Aceito · aguardando zeramento':'⏳ Aguardando resposta',accept=c.direction==='received'&&!response?'<button type="button" data-accept-challenge="'+esc(c.id)+'" data-from="'+esc(c.fromUid)+'">Aceitar desafio</button>':'';return '<article class="challenge-card"><div class="challenge-card-head"><b>⚔️ '+esc(c.game||'Jogo')+'</b><span class="challenge-state">'+state+'</span></div><small>'+(c.direction==='received'?'Desafio enviado por '+esc(fromName):'Você desafiou '+esc(toName))+' · '+(c.createdAt?new Date(c.createdAt).toLocaleDateString('pt-BR'):'')+'</small>'+accept+'</article>'}).join('');
 }
 function openFriend(u){
   if(u===me){backMe();go('inicio');return}
