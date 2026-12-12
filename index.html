@@ -86,6 +86,7 @@ a{color:var(--cy)}
 .av img,.av span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--panel2);font:700 40px var(--hd)}
 .av b{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--xp);color:#0a0b14;font:10px var(--pix);padding:6px 8px;border-radius:8px;white-space:nowrap}
 .card-me h1{font-size:clamp(26px,4vw,40px)}
+#editNick{min-height:32px;padding:4px 10px;font-size:12px;margin:0 0 10px}
 .ttl{font:700 15px var(--hd);color:var(--mg);margin:6px 0 12px;text-shadow:0 0 12px rgba(255,46,136,.5)}
 .xpbar{height:14px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;position:relative}
 .xpbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--xp) 0 10px,#8fd12a 10px 12px);box-shadow:0 0 12px var(--xp);transition:width .9s}
@@ -225,6 +226,7 @@ textarea{min-height:84px;resize:vertical}
    <div class="av" id="av"><span id="avIni">?</span><b id="lvl">LV 1</b></div>
    <div>
     <h1 id="pname">…</h1>
+    <button id="editNick" type="button">✏️ Editar apelido</button>
     <div class="ttl" id="ptitle"></div>
     <div class="xpbar"><i id="xpbar"></i></div>
     <div class="xpt" id="xptxt"></div>
@@ -431,7 +433,8 @@ function coverHTML(g){const u=safeUrl(g?.img);return `<div class="cover">${u?`<i
 const gameCard=g=>`<button class="g" data-id="${esc(g.id)}">${coverHTML(g)}<div class="in"><h3>${esc(g.name)}</h3><span class="chip c-${esc(g.status)}">${(ST[g.status]||'').toUpperCase()}${g.dlc?' +DLC':''}</span><div class="meta">${g.status!=='jogando'&&num(g.rate)!=null?`<span>⭐ ${g.rate}</span>`:''}${num(g.hours)!=null?`<span>⏱ ${g.hours}h</span>`:''}${gxp(g)?`<span style="color:var(--xp)">+${gxp(g)} XP</span>`:''}</div></div></button>`;
 function renderProfile(){
   const list=view?shown:mine,s=stats(list),p=players[view||me]||{};
-  $('pname').textContent=p.name||'Jogador';$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
+  const displayName=p.nick||p.name||'Jogador';$('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
+  $('editNick').classList.toggle('hide',!!view);
   const ph=safeUrl(p.photo);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('xptxt').textContent=`${s.xp} XP · faltam ${s.lv.need-s.lv.into} XP para o LV ${s.lv.L+1}`;
@@ -442,7 +445,7 @@ function renderProfile(){
   $('favWhy').textContent=f?.name?(f.nota!=null?`Nota ${f.nota}/10`:''):(view?'':'Abra um jogo da estante e toque em "★ Meu melhor jogo".');
   for(const b of document.querySelectorAll('[data-add]'))b.classList.toggle('hide',!!view);
   $('tools').classList.toggle('hide',!!view);
-  $('viewBanner').classList.toggle('hide',!view);if(view)$('viewTxt').textContent=`👀 Você está vendo o perfil de ${p.name||'um amigo'}`;
+  $('viewBanner').classList.toggle('hide',!view);if(view)$('viewTxt').textContent=`👀 Você está vendo o perfil de ${p.nick||p.name||'um amigo'}`;
   const mp=safeUrl(players[me]?.photo);$('miniAv').classList.toggle('hide',!mp);if(mp)$('miniAv').src=mp;
 }
 function renderGrid(){
@@ -454,7 +457,7 @@ function renderGrid(){
 }
 function renderRank(){
   const arr=Object.entries(players).map(([i,p])=>({i,...p})).sort((a,b)=>(b.xp||0)-(a.xp||0));
-  $('rank').innerHTML=arr.length?arr.map((p,k)=>{const ph=safeUrl(p.photo);return `<button data-u="${esc(p.i)}"><span class="pos">#${k+1}</span>${ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span class="ini">${esc((p.name||'?')[0])}</span>`}<span><span class="nm">${esc(p.name||'Alguém')}${p.i===me?' (você)':''}</span><br><span class="sub">${esc(p.title||'')} · ✅ ${+p.Z||0} · ❌ ${+p.A||0} · 🎮 ${+p.J||0}</span></span><span class="lv">LV ${+p.L||1}</span></button>`}).join('')
+  $('rank').innerHTML=arr.length?arr.map((p,k)=>{const ph=safeUrl(p.photo);return `<button data-u="${esc(p.i)}"><span class="pos">#${k+1}</span>${ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span class="ini">${esc((p.nick||p.name||'?')[0])}</span>`}<span><span class="nm">${esc(p.nick||p.name||'Alguém')}${p.i===me?' (você)':''}</span><br><span class="sub">${esc(p.title||'')} · ✅ ${+p.Z||0} · ❌ ${+p.A||0} · 🎮 ${+p.J||0}</span></span><span class="lv">LV ${+p.L||1}</span></button>`}).join('')
    :'<div class="empty"><b>Ninguém no ranking ainda</b>Salve seu primeiro jogo.</div>';
 }
 const render=()=>{renderProfile();renderGrid()};
@@ -529,6 +532,15 @@ $('login').onclick=async()=>{
     if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-environment'||e.code==='auth/cancelled-popup-request'){signInWithRedirect(auth,p);return}
     window.__spShow(AUTH_ERR[e.code]||('Não consegui entrar ('+e.code+'): '+e.message));
   }
+};
+$('editNick').onclick=async()=>{
+  const current=players[me]?.nick||players[me]?.name||auth.currentUser?.displayName||'';
+  const raw=prompt('Escolha seu apelido público (até 20 caracteres):',current);
+  if(raw===null)return;
+  const nick=raw.trim().replace(/\\s+/g,' ').slice(0,20);
+  if(!nick){toast('O apelido não pode ficar vazio.');return}
+  try{await pushPlayer({nick});players[me]={...(players[me]||{}),nick};renderProfile();renderRank();toast('Apelido atualizado!')}
+  catch(e){denied(e)}
 };
 $('logout').onclick=()=>{backMe();signOut(auth)};
 function openFriend(u){
@@ -611,7 +623,7 @@ function shareText(g){
   if(num(g.hours)!=null||g.hltb)L.push(`⏱️ ${num(g.hours)!=null?'Levei '+g.hours+'h':''}${g.hltb?` (média pra zerar: ~${g.hltb}h)`:''}`);
   if(g.liked)L.push(`👍 Gostei: ${g.liked}`);
   if(g.bad)L.push(`${g.status==='abandonado'?'🚪 Larguei porque':'👎 Ponto negativo'}: ${g.bad}`);
-  const s=stats(view?shown:mine);L.push(`\n— ${CONFIG.appName} · LV ${s.lv.L} · ${s.title}`);
+  const s=stats(view?shown:mine),p=players[view||me]||{},nick=p.nick||p.name||'Jogador';L.push(`\n— ${CONFIG.appName} · ${nick} · LV ${s.lv.L} · ${s.title}`);
   return L.join('\n');
 }
 function wrapTxt(x,t,maxW,lh,y,maxL){const w=t.split(/\s+/);let line='',n=0;for(const k of w){const tt=line?line+' '+k:k;if(x.measureText(tt).width>maxW&&line){x.fillText(line,60,y);y+=lh;line=k;if(++n>=maxL-1){line+='…';break}}else line=tt}if(line){x.fillText(line,60,y);y+=lh}return y}
@@ -630,8 +642,8 @@ async function drawCard(g,withImg){
   x.fillStyle='#eef0ff';x.font='400 36px Inter, sans-serif';
   if(g.liked)y=wrapTxt(x,'👍 '+g.liked,960,48,y,4)+16;
   if(g.bad)wrapTxt(x,(g.status==='abandonado'?'🚪 ':'👎 ')+g.bad,960,48,y,3);
-  const s=stats(view?shown:mine);x.fillStyle='#ff2e88';x.fillRect(0,1240,1080,110);x.fillStyle='#fff';x.font='28px "Press Start 2P", monospace';
-  x.fillText(`${CONFIG.appName}  LV ${s.lv.L}`,60,1308);
+  const s=stats(view?shown:mine),p=players[view||me]||{},nick=p.nick||p.name||'Jogador';x.fillStyle='#ff2e88';x.fillRect(0,1240,1080,110);x.fillStyle='#fff';x.font='26px "Press Start 2P", monospace';
+  x.fillText(`${nick}  ·  ${CONFIG.appName}  ·  LV ${s.lv.L}`,60,1308,960);
   return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(),'image/png'));
 }
 async function cardPNG(g){await document.fonts.ready;try{return await drawCard(g,true)}catch(e){return drawCard(g,false)}}
