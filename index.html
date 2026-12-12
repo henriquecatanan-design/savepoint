@@ -206,6 +206,7 @@ textarea{min-height:84px;resize:vertical}
 .profile-insights{grid-column:1/-1;padding:16px}.insight-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.insight-head b{display:block;color:var(--cy);font:700 15px var(--hd)}.insight-head small{display:block;color:var(--mut);font-size:11px;margin-top:3px}.insight-head>strong{color:var(--xp)}.insight-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.insight-stats article{padding:11px;border-radius:11px;background:var(--panel2);border:1px solid var(--line)}.insight-stats b,.insight-stats small{display:block}.insight-stats b{font:700 18px var(--hd);color:var(--xp)}.insight-stats small{font-size:10px;color:var(--mut)}.insight-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.insight-columns h3{font-size:13px;margin-bottom:7px}.insight-row{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;margin-top:5px;border-radius:8px;background:var(--panel2);font-size:12px}.insight-row b{color:var(--cy)}.insight-top{margin-top:12px;padding:10px;border:1px dashed var(--line);border-radius:10px;font-size:12px;color:var(--mut)}.insight-top b{color:var(--ink)}
 @media(max-width:640px){.wrap{padding:0 12px}.nav .wrap{gap:8px;padding-top:8px}.logo{font-size:10px}.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.tabs button{padding:0 5px;font-size:11px;min-height:40px}.me-mini button{padding:0 10px}.sech h2{font-size:20px}.sech h2 small{font-size:8px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.g .in{padding:8px}.g h3{font-size:13px}.rank button{grid-template-columns:34px 38px minmax(0,1fr);gap:8px;padding:9px}.rank img,.rank .ini{width:38px;height:38px}.rank .lv{grid-column:3}.galera-pages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px}.galera-pages button{padding:0 5px;font-size:10px;min-height:40px}.community-activity,.reviews,.deals,.news{grid-template-columns:1fr}.activity-card{grid-template-columns:58px minmax(0,1fr)}.activity-card .cover{width:58px}.challenge-form{grid-template-columns:1fr}.challenge-form button{grid-column:1}.notify-panel{right:8px;top:66px;width:calc(100vw - 16px);max-height:75vh}.bar2{gap:7px}.bar2 #q{width:100%;flex:1}.insight-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.insight-columns{grid-template-columns:1fr}.profile-insights{padding:12px}.fav{grid-template-columns:82px minmax(0,1fr);gap:10px}.fav h2{font-size:19px}.st{gap:7px}.st div{padding:9px}.st b{font-size:13px}.empty{padding:28px 9px}}
 @media(max-width:380px){.tabs button{font-size:10px}.logo{font-size:9px}.me-mini{gap:4px}.me-mini button{padding:0 7px;font-size:12px}.profile-compact{grid-template-columns:48px minmax(0,1fr);padding:12px}.profile-compact-avatar{width:48px;height:48px}.insight-stats b{font-size:16px}}
+.weekly-missions{padding:16px;margin:0 0 18px}.weekly-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.weekly-head b{font:700 16px var(--hd);color:var(--cy)}.weekly-head small{display:block;color:var(--mut);font-size:11px;margin-top:3px}.weekly-list{display:grid;gap:9px}.weekly-task{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:9px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--panel)}.weekly-task>span:first-child{font-size:20px}.weekly-task b,.weekly-task small{display:block}.weekly-task b{font-size:12px}.weekly-task small{font-size:11px;color:var(--mut);margin-top:3px}.weekly-task strong{font-size:11px;color:var(--xp)}.weekly-reward{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:12px;border:1px dashed rgba(180,255,57,.5);border-radius:11px;background:rgba(180,255,57,.05)}.weekly-reward b{color:var(--xp)}.weekly-reward button{min-height:38px;font-size:12px}.weekly-reward button:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -324,6 +325,7 @@ textarea{min-height:84px;resize:vertical}
    <div id="achievementProgress" class="panel" style="padding:16px;margin-bottom:16px"></div>
    <section id="achievementRewards" class="panel achievement-rewards"></section>
    <section id="seasonPanel" class="panel season-panel"></section>
+   <section id="weeklyMissions" class="panel weekly-missions"></section>
    <section id="seasonArchive" class="sec"></section>
    <div id="achievementGrid" class="achievement-grid"></div>
   </section>
@@ -720,9 +722,35 @@ const data=records[info.key]||{},st=seasonState(info,data),days=Math.ceil((info.
 panel.innerHTML=`<div class="season-hero"><div class="season-kicker">TEMPORADA ${info.q} · ${info.year} · ${info.start.toLocaleDateString('pt-BR')} — ${info.end.toLocaleDateString('pt-BR')}</div><div class="season-title"><span>${info.meta.icon}</span><div><b>${esc(info.meta.theme)}</b><small>${esc(info.meta.tagline)}</small></div></div><div class="season-clock">⏳ ${days} dias restantes</div><b>DESAFIOS DA TEMPORADA</b>${st.challenges.map(x=>`<div class="season-challenge ${x.done?'done':''}"><span>${x.done?'✓':'○'}</span><div><b>${esc(x.label)}</b><small>${x.value}${x.unit||''} / ${x.target}${x.unit||''}</small><div class="achievement-mini"><i style="width:${Math.round(x.value/x.target*100)}%"></i></div></div></div>`).join('')}<div class="season-reward ${reward?'won':''}"><span>${reward?'🏆':'🔒'}</span><div><b>${reward?'Campeão da Temporada '+info.q:'Recompensa principal bloqueada'}</b><small>${reward?'Você completou os três desafios!':'Complete os três desafios para ganhar a medalha exclusiva.'}</small></div></div><div class="season-secret ${secret?'won':''}"><span>${secret?'🗝️':'❔'}</span><div><b>${secret?'Segredo descoberto!':'Desafio secreto'}</b><small>${secret?esc(st.secret.label):'Há uma recompensa extra escondida nesta temporada.'}</small></div></div></div>`;
 const keys=Object.keys(records).filter(k=>/^\d{4}-T[1-4]$/.test(k)).sort().reverse();archive.innerHTML='<div class="sech"><h2><small>&gt; MEMÓRIA</small>Histórico de temporadas</h2></div>'+(keys.length?'<div class="season-history">'+keys.map(k=>{const[y,q]=k.split('-T').map(Number),m=seasonCatalog[q-1],s=seasonState({meta:m},records[k]);return `<article class="season-history-card"><span>${m.icon}</span><div><b>${y} · Temporada ${q}: ${esc(m.theme)}</b><small>${s.challenges.filter(x=>x.done).length}/3 desafios · ${s.complete?'🏆 Recompensa conquistada':'Recompensa não conquistada'} ${s.secret.done?'· 🗝️ Segredo revelado':''}</small></div></article>`}).join('')+'</div>':'<p class="note">As temporadas concluídas ficarão registradas aqui automaticamente.</p>')}
 
+function weeklyMissionInfo(){
+ const now=new Date(),start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));
+ const end=new Date(start);end.setDate(end.getDate()+7);
+ const pad=n=>String(n).padStart(2,'0'),key=start.getFullYear()+'-'+pad(start.getMonth()+1)+'-'+pad(start.getDate());
+ const recent=mine.filter(g=>Number(g.updated)>=start.getTime()&&Number(g.updated)<end.getTime());
+ const tasks=[
+  {id:'playing',icon:'🎮',title:'Entre em uma nova fase',desc:'Atualize um jogo que esteja em andamento nesta semana.',value:recent.some(g=>g.status==='jogando')?1:0,target:1},
+  {id:'completed',icon:'🏁',title:'Conquiste um zeramento',desc:'Registre pelo menos um jogo como zerado nesta semana.',value:recent.some(g=>g.status==='zerado')?1:0,target:1},
+  {id:'review',icon:'⭐',title:'Compartilhe sua opinião',desc:'Avalie um jogo zerado ou abandonado nesta semana.',value:recent.some(g=>g.status!=='jogando'&&num(g.rate)!==null)?1:0,target:1}
+ ];
+ return{key,start,end,tasks,complete:tasks.every(t=>t.value>=t.target)};
+}
+function renderWeeklyMissions(){
+ const host=$('weeklyMissions');if(!host)return;
+ const info=weeklyMissionInfo(),claims=players[me]?.weeklyMissionClaims||{},claimed=!!claims[info.key],done=info.tasks.filter(t=>t.value>=t.target).length;
+ host.innerHTML='<div class="weekly-head"><div><b>🎯 MISSÕES DA SEMANA</b><small>'+info.start.toLocaleDateString('pt-BR')+' até '+new Date(info.end.getTime()-86400000).toLocaleDateString('pt-BR')+' · renovação automática</small></div><strong>'+done+'/3</strong></div><div class="weekly-list">'+info.tasks.map(t=>'<article class="weekly-task"><span>'+(t.value>=t.target?'✅':t.icon)+'</span><div><b>'+t.title+'</b><small>'+t.desc+'</small></div><strong>'+(t.value>=t.target?'Concluída':'Pendente')+'</strong></article>').join('')+'</div><div class="weekly-reward"><div><b>'+(claimed?'🏆 Recompensa resgatada!':info.complete?'🎉 Todas as missões concluídas!':'⚡ Recompensa: 30 XP')+'</b><div class="note">'+(claimed?'Você já recebeu os 30 XP desta semana.':info.complete?'Resgate sua recompensa semanal.':'Complete as três missões para liberar os 30 XP.')+'</div></div><button id="claimWeeklyReward" class="pri" type="button" '+(!info.complete||claimed?'disabled':'')+'>'+(claimed?'Resgatado':'Resgatar 30 XP')+'</button></div>';
+}
+async function claimWeeklyReward(){
+ const info=weeklyMissionInfo(),claims={...(players[me]?.weeklyMissionClaims||{})};
+ if(!info.complete){toast('Complete as três missões antes de resgatar.');return}
+ if(claims[info.key]){toast('Você já resgatou a recompensa desta semana.');return}
+ const bonus=Math.max(0,Number(players[me]?.challengeBonusXp)||0)+30;
+ claims[info.key]={claimedAt:Date.now(),xp:30};
+ try{await pushPlayer({challengeBonusXp:bonus,weeklyMissionClaims:claims});players[me]={...(players[me]||{}),challengeBonusXp:bonus,weeklyMissionClaims:claims,xp:stats(mine,bonus).xp};render();toast('+30 XP! Missão semanal concluída! 🏆')}catch(err){denied(err)}
+}
 function renderAchievements(){
  const items=achievementResults(view?shown:mine),unlocked=items.filter(a=>a.done).length,total=items.length,pct=Math.round(unlocked/total*100);
  $('achievementSummary').textContent=unlocked+' de '+total+' desbloqueadas · '+items.filter(a=>a.secret&&!a.done).length+' secretas por descobrir';
+ renderWeeklyMissions();
  $('achievementProgress').innerHTML=`<div class="achievement-overview"><div><b>${unlocked}/${total}</b><div class="note">medalhas conquistadas</div></div><div class="xpbar"><i style="width:${pct}%"></i></div><strong>${pct}%</strong></div>`;
  const rewards=categoryRewards.map(r=>{const group=items.filter(a=>a.category===r.category),won=group.length>0&&group.every(a=>a.done);return{...r,won,count:group.filter(a=>a.done).length,total:group.length}}),won=rewards.filter(r=>r.won).length;
  $('achievementRewards').innerHTML=`<div class="achievement-rewards-head"><div><b>🏅 Recompensas por conjuntos</b><div class="note">${won} de ${rewards.length} insígnias especiais conquistadas</div></div></div><div class="achievement-reward-grid">${rewards.map(r=>`<article class="achievement-reward ${r.won?'won':''}"><span>${r.won?r.icon:'🔒'}</span><div><b>${r.won?esc(r.name):'Recompensa bloqueada'}</b><small>${r.won?esc(r.desc):r.count+' / '+r.total+' conquistas do conjunto'}</small></div></article>`).join('')}</div>`;
@@ -1190,6 +1218,7 @@ $('rate').oninput=()=>$('rateV').textContent=$('rate').value;
 $('refreshReviews').onclick=loadFriendReviews;
 $('galeraPages').onclick=e=>{const b=e.target.closest('button[data-gpage]');if(b){showGaleraPage(b.dataset.gpage);if(b.dataset.gpage==='desafios')loadFriendChallenges()}};
 $('refreshFriendChallenges').onclick=loadFriendChallenges;
+$('weeklyMissions').onclick=e=>{if(e.target.closest('#claimWeeklyReward'))claimWeeklyReward()};
 let challengeSearchTimer=null,challengeSearchAbort=null,challengeGameSuggestions=[];
 $('challengeGame').oninput=()=>{
  clearTimeout(challengeSearchTimer);delete $('challengeGame').dataset.rawgId;delete $('challengeGame').dataset.img;delete $('challengeGame').dataset.year;
