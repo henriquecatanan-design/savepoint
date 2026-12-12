@@ -275,6 +275,7 @@ textarea{min-height:84px;resize:vertical}
    <div>
     <h1 id="pname">…</h1>
     <button id="editNick" type="button">✏️ Editar apelido</button>
+    <button id="editAvatar" type="button">🎮 Escolher avatar</button>
     <div class="ttl" id="ptitle"></div>
     <div class="xpbar"><i id="xpbar"></i></div>
     <div class="xpt" id="xptxt"></div>
@@ -622,10 +623,11 @@ function renderProfileInsights(list){
  const rows=items=>items.length?items.map(([name,n])=>'<div class="insight-row"><div><span>'+esc(name)+'</span><div class="insight-track"><i style="width:'+Math.round(n/Math.max(...items.map(x=>x[1]))*100)+'%"></i></div></div><b>'+n+'</b></div>').join(''):'<div class="note">Ainda sem dados suficientes.</div>';
  host.innerHTML='<div class="insight-head"><div><b>📊 RAIO-X DA ESTANTE</b><small>Estatísticas calculadas a partir dos seus jogos registrados</small></div><strong>'+total+' jogos</strong></div><div class="insight-stats"><article><b>'+avg+'</b><small>Nota média</small></article><article><b>'+rate+'%</b><small>Taxa de zeramento</small></article><article><b>'+rated.length+'</b><small>Jogos avaliados</small></article><article><b>'+Math.round(games.reduce((a,g)=>a+(num(g.onlineHours)||0),0))+'h</b><small>Horas online</small></article></div><div class="insight-columns"><div><h3>Gêneros mais jogados</h3>'+rows(genres)+'</div><div><h3>Plataformas da coleção</h3>'+rows(platforms)+'</div></div><div class="insight-top">'+(topHours?'<span>⏱️ Maior dedicação: <b>'+esc(topHours.name)+'</b> · '+Number(topHours.hours)+'h</span>':'<span>Registre as horas dos jogos para descobrir sua maior dedicação.</span>')+'</div>';
 }
+const profilePhoto=p=>safeUrl(p?.avatarPhoto)||safeUrl(p?.photo);
 function renderProfile(){
   const list=view?shown:mine,p=players[view||me]||{},s=stats(list,p.challengeBonusXp||0);
   const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);renderProfileInsights(list);
-  const compactPhoto=safeUrl(p.photo);
+  const compactPhoto=profilePhoto(p);
   $('compactAvatar').innerHTML=compactPhoto?'<img alt="" src="'+esc(compactPhoto)+'" referrerpolicy="no-referrer">':esc((displayName[0]||'?').toUpperCase());
   $('compactName').textContent=displayName;$('compactLevel').textContent='LV '+s.lv.L;$('compactTitle').textContent=s.title;
   $('compactXpBar').style.width=(s.lv.into/s.lv.need*100)+'%';
@@ -633,7 +635,7 @@ function renderProfile(){
   const challengeWins=(p.challengeWins||[]).length,challengeInsignias=[...(challengeWins>=1?['⚔️ Desafiante']:[]),...(challengeWins>=5?['🏆 Caçador de desafios']:[]),...(challengeWins>=10?['👑 Lenda dos desafios']:[])],profileBadges=[...s.badges,...challengeInsignias];$('compactBadges').innerHTML=profileBadges.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join('');
 $('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
   $('editNick').classList.toggle('hide',!!view);
-  const ph=safeUrl(p.photo);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
+  const ph=profilePhoto(p);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('xptxt').textContent=`${s.xp} XP · ${s.completionXp} de jogos concluídos + ${s.onlineXp} online · faltam ${s.lv.need-s.lv.into} XP para o LV ${s.lv.L+1}`;
   $('badges').innerHTML=profileBadges.map(x=>`<span>${esc(x)}</span>`).join('');
@@ -644,7 +646,7 @@ $('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').text
   for(const b of document.querySelectorAll('[data-add]'))b.classList.toggle('hide',!!view);
   $('tools').classList.toggle('hide',!!view);
   $('viewBanner').classList.toggle('hide',!view);if(view)$('viewTxt').textContent=`👀 Você está vendo o perfil de ${p.nick||p.name||'um amigo'}`;
-  const mp=safeUrl(players[me]?.photo);$('miniAv').classList.toggle('hide',!mp);if(mp)$('miniAv').src=mp;
+  const mp=profilePhoto(players[me]);$('miniAv').classList.toggle('hide',!mp);if(mp)$('miniAv').src=mp;
 }
 function renderGrid(){
   const list=view?shown:mine,q=$('q').value.trim().toLowerCase();
@@ -655,7 +657,7 @@ function renderGrid(){
 }
 function renderRank(){
   const arr=Object.entries(players).map(([i,p])=>({i,...p})).sort((a,b)=>(b.xp||0)-(a.xp||0));
-  $('rank').innerHTML=arr.length?arr.map((p,k)=>{const ph=safeUrl(p.photo);return `<button data-u="${esc(p.i)}"><span class="pos">#${k+1}</span>${ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span class="ini">${esc((p.nick||p.name||'?')[0])}</span>`}<span><span class="nm">${esc(p.nick||p.name||'Alguém')}${p.i===me?' (você)':''}</span><br><span class="sub">${esc(p.title||'')} · ✅ ${+p.Z||0} · ❌ ${+p.A||0} · 🎮 ${+p.J||0}</span></span><span class="lv">LV ${+p.L||1}</span></button>`}).join('')
+  $('rank').innerHTML=arr.length?arr.map((p,k)=>{const ph=profilePhoto(p);return `<button data-u="${esc(p.i)}"><span class="pos">#${k+1}</span>${ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span class="ini">${esc((p.nick||p.name||'?')[0])}</span>`}<span><span class="nm">${esc(p.nick||p.name||'Alguém')}${p.i===me?' (você)':''}</span><br><span class="sub">${esc(p.title||'')} · ✅ ${+p.Z||0} · ❌ ${+p.A||0} · 🎮 ${+p.J||0}</span></span><span class="lv">LV ${+p.L||1}</span></button>`}).join('')
    :'<div class="empty"><b>Ninguém no ranking ainda</b>Salve seu primeiro jogo.</div>';
 }
 function renderBacklog(){
@@ -754,7 +756,7 @@ function renderSeasonRace(){
  if(!info){host.innerHTML='<div class="empty">A disputa começa em 1º de janeiro de 2027, junto com a primeira temporada.</div>';return}
  const rows=Object.entries(players).map(([uid,p])=>{const data=p.seasonStats?.[info.key]||{},st=seasonState(info,data),done=st.challenges.filter(x=>x.done).length,pct=Math.round(st.challenges.reduce((sum,x)=>sum+(x.value/x.target),0)/st.challenges.length*100);return{uid,p,st,done,pct}}).filter(x=>x.done>0||x.pct>0||x.st.secret.done).sort((a,b)=>b.done-a.done||Number(b.st.secret.done)-Number(a.st.secret.done)||b.pct-a.pct);
  if(!rows.length){host.innerHTML='<div class="empty"><b>A disputa ainda não começou!</b>Quando os jogadores cumprirem os primeiros desafios, o ranking aparecerá aqui.</div>';return}
- host.innerHTML=rows.map((x,i)=>{const nick=x.p.nick||x.p.name||'Jogador',photo=safeUrl(x.p.photo);return `<div class="season-race-row"><b class="season-race-pos">${i+1}º</b>${photo?`<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="season-champion-avatar">${esc(nick[0]||'?')}</span>`}<div class="season-race-info"><b>${esc(nick)} ${x.uid===me?'(você)':''}</b><small>${x.done}/3 desafios · ${x.pct}% de progresso ${x.st.secret.done?'· 🗝️ Segredo':''}</small><div class="achievement-mini"><i style="width:${x.pct}%"></i></div></div>${x.st.complete?'<strong>🏆</strong>':''}</div>`}).join('');
+ host.innerHTML=rows.map((x,i)=>{const nick=x.p.nick||x.p.name||'Jogador',photo=profilePhoto(x.p);return `<div class="season-race-row"><b class="season-race-pos">${i+1}º</b>${photo?`<img src="${esc(photo)}" alt="" referrerpolicy="no-referrer">`:`<span class="season-champion-avatar">${esc(nick[0]||'?')}</span>`}<div class="season-race-info"><b>${esc(nick)} ${x.uid===me?'(você)':''}</b><small>${x.done}/3 desafios · ${x.pct}% de progresso ${x.st.secret.done?'· 🗝️ Segredo':''}</small><div class="achievement-mini"><i style="width:${x.pct}%"></i></div></div>${x.st.complete?'<strong>🏆</strong>':''}</div>`}).join('');
 }
 function renderSeasonHall(){
  const host=$('seasonHall');if(!host)return;
@@ -762,7 +764,7 @@ function renderSeasonHall(){
  Object.entries(players).forEach(([uid,p])=>Object.entries(p.seasonStats||{}).forEach(([key,data])=>{
   const match=key.match(/^(\d{4})-T([1-4])$/);if(!match)return;
   const year=+match[1],q=+match[2],meta=seasonCatalog[q-1],state=seasonState({meta},data),nick=p.nick||p.name||'Jogador';
-  all.push({key,year,q,meta,state,nick,uid,photo:safeUrl(p.photo)});
+  all.push({key,year,q,meta,state,nick,uid,photo:profilePhoto(p)});
  }));
  if(!all.length){host.innerHTML='<div class="empty"><b>Ainda não há campeões</b>As conquistas das temporadas aparecerão aqui quando a galera começar a participar.</div>';return}
  const keys=[...new Set(all.map(x=>x.key))].sort().reverse();
@@ -876,13 +878,29 @@ const games=u=>collection(fs,'users',u,'games');async function loadAchievementCo
  const host=$('achievementCompare');if(!host)return;host.innerHTML='<div class="empty">Comparando as medalhas da galera…</div>';
  const ids=Object.keys(players),results=await Promise.allSettled(ids.filter(uid=>uid!==me).map(async uid=>{const snap=await getDocs(games(uid));return{id:uid,player:players[uid]||{},list:snap.docs.map(d=>d.data())}}));
  const rows=[{id:me,player:players[me]||{},list:mine},...results.filter(x=>x.status==='fulfilled').map(x=>x.value)].map(x=>({...x,count:achievementResults(x.list,x.id).filter(a=>a.done).length})).sort((a,b)=>b.count-a.count),failed=results.filter(x=>x.status==='rejected').length;
- host.innerHTML=rows.map((x,i)=>{const p=x.player||{},nick=p.nick||p.name||'Jogador',photo=safeUrl(p.photo),isMe=x.id===me;return `<div class="rank-row"><span class="pos">${i+1}º</span>${photo?`<img alt="" src="${esc(photo)}" referrerpolicy="no-referrer">`:`<span class="ini">${esc(nick[0]||'?')}</span>`}<span><span class="nm">${esc(nick)} ${isMe?'(você)':''}</span><span class="sub">${x.count} de ${achievementCatalog.length} conquistas · LV ${stats(x.list).lv.L}</span></span><span class="lv">${Math.round(x.count/achievementCatalog.length*100)}%</span></div>`}).join('')+(failed?`<p class="note">${failed} estante(s) não puderam ser consultadas. Confira as permissões do Firebase.</p>`:'');
+ host.innerHTML=rows.map((x,i)=>{const p=x.player||{},nick=p.nick||p.name||'Jogador',photo=profilePhoto(p),isMe=x.id===me;return `<div class="rank-row"><span class="pos">${i+1}º</span>${photo?`<img alt="" src="${esc(photo)}" referrerpolicy="no-referrer">`:`<span class="ini">${esc(nick[0]||'?')}</span>`}<span><span class="nm">${esc(nick)} ${isMe?'(você)':''}</span><span class="sub">${x.count} de ${achievementCatalog.length} conquistas · LV ${stats(x.list).lv.L}</span></span><span class="lv">${Math.round(x.count/achievementCatalog.length*100)}%</span></div>`}).join('')+(failed?`<p class="note">${failed} estante(s) não puderam ser consultadas. Confira as permissões do Firebase.</p>`:'');
 }
 
 async function pushPlayer(extra={}){
   const bonus=Math.max(0,num(extra.challengeBonusXp??players[me]?.challengeBonusXp)||0),s=stats(mine,bonus),u=auth.currentUser;
   await setDoc(doc(fs,'users',me),{name:u.displayName||'Jogador',photo:u.photoURL||null,xp:s.xp,completionXp:s.completionXp,onlineXp:s.onlineXp,L:s.lv.L,Z:s.Z,A:s.A,J:s.J,title:s.title,updated:Date.now(),...extra},{merge:true});
 }
+$('editAvatar').onclick=async()=>{
+ if(view)return;
+ const choices=mine.filter(g=>safeUrl(g.img)).slice(0,30);
+ if(!choices.length){toast('Adicione jogos com capa à sua estante para escolher um avatar.');return}
+ const menu=choices.map((g,i)=>(i+1)+'. '+g.name).join('\n');
+ const answer=prompt('🎮 ESCOLHA SEU AVATAR\n\nDigite o número da capa que deseja usar:\n\n'+menu+'\n\nDigite 0 para voltar à foto do Google.');
+ if(answer===null)return;
+ const n=Number(answer);
+ if(!Number.isInteger(n)||n<0||n>choices.length){toast('Número inválido.');return}
+ try{
+  const avatarPhoto=n===0?null:choices[n-1].img;
+  await pushPlayer({avatarPhoto});
+  players[me]={...(players[me]||{}),avatarPhoto};
+  render();toast(n===0?'Foto do Google restaurada!':'Avatar atualizado!');
+ }catch(e){denied(e)}
+};
 function denied(e){
   if(e?.code==='permission-denied'){$('banner').textContent='🔒 Seu e-mail ainda não foi liberado. Peça para o dono do app adicionar você nas regras do Firebase.';$('banner').classList.remove('hide')}
   else toast('Erro: '+(e?.message||e));
@@ -925,7 +943,7 @@ $('editNick').onclick=async()=>{
 $('logout').onclick=()=>{backMe();signOut(auth)};
 let reviewLoadToken=0;
 function reviewCard(r){
-  const p=r.player,ph=safeUrl(p.photo),nick=p.nick||p.name||'Jogador';
+  const p=r.player,ph=profilePhoto(p),nick=p.nick||p.name||'Jogador';
   return `<article class="review">
     <div class="review-head">${ph?`<img alt="" src="${esc(ph)}" referrerpolicy="no-referrer">`:`<span class="review-avatar">${esc(nick[0]||'?')}</span>`}
       <div><b>${esc(nick)}</b><small> · LV ${+p.L||1}</small><br><small>${r.status==='zerado'?'✅ Zerou':'❌ Abandonou'} · ${r.updated?new Date(r.updated).toLocaleDateString('pt-BR'):''}</small></div>
@@ -965,7 +983,7 @@ function renderCommunityActivity(){
  });
  if(!filtered.length){host.innerHTML='<div class="empty"><b>Nenhuma atividade encontrada</b>Tente outro filtro ou termo de busca.</div>';return}
  host.innerHTML=filtered.map(g=>{
-  const p=g.player||{},nick=p.nick||p.name||'Jogador',photo=safeUrl(p.photo);
+  const p=g.player||{},nick=p.nick||p.name||'Jogador',photo=profilePhoto(p);
   const when=g.updated?new Date(g.updated).toLocaleDateString('pt-BR'):'';
   return '<article class="activity-card">'+coverHTML(g)+'<div class="activity-main"><div class="activity-player">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="activity-avatar">'+esc(nick[0]||'?')+'</span>')+'<span>'+esc(nick)+'</span></div><h3>'+esc(g.name||'Jogo sem nome')+'</h3><span class="activity-status '+esc(g.status)+'">'+(g.status==='jogando'?'🎮 JOGANDO':g.status==='zerado'?'✅ ZEROU':'🚪 ABANDONOU')+'</span><div class="activity-meta">'+(when?'<span>📅 '+when+'</span>':'')+(num(g.rate)!==null?'<span>⭐ '+g.rate+'/10</span>':'')+(num(g.hours)!==null?'<span>⏱ '+g.hours+'h</span>':'')+'</div><button type="button" data-activity-user="'+esc(g.playerId)+'">Ver estante</button></div></article>';
  }).join('');
@@ -984,7 +1002,7 @@ async function loadCommunityActivity(){
  const items=results.filter(x=>x.status==='fulfilled').flatMap(x=>x.value).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,24);
  if(!items.length){host.innerHTML='<div class="empty"><b>Nenhuma novidade nos últimos 30 dias</b>Assim que alguém atualizar um jogo, a atividade aparecerá aqui.</div>';return}
  host.innerHTML=items.map(g=>{
-  const p=g.player||{},nick=p.nick||p.name||'Jogador',photo=safeUrl(p.photo),status=ST[g.status]||'Atualizou';
+  const p=g.player||{},nick=p.nick||p.name||'Jogador',photo=profilePhoto(p),status=ST[g.status]||'Atualizou';
   const when=g.updated?new Date(g.updated).toLocaleDateString('pt-BR'):'';
   return '<article class="activity-card">'+coverHTML(g)+'<div class="activity-main"><div class="activity-player">'+(photo?'<img src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'<span class="activity-avatar">'+esc(nick[0]||'?')+'</span>')+'<span>'+esc(nick)+'</span></div><h3>'+esc(g.name||'Jogo sem nome')+'</h3><span class="activity-status '+esc(g.status)+'">'+(g.status==='jogando'?'🎮 JOGANDO':g.status==='zerado'?'✅ ZEROU':'🚪 ABANDONOU')+'</span><div class="activity-meta">'+(when?'<span>📅 '+when+'</span>':'')+(num(g.rate)!==null?'<span>⭐ '+g.rate+'/10</span>':'')+(num(g.hours)!==null?'<span>⏱ '+g.hours+'h</span>':'')+'</div><button type="button" data-activity-user="'+esc(g.playerId)+'">Ver estante</button></div></article>';
  }).join('');
@@ -1082,7 +1100,7 @@ function renderChallengeRivalry(){
  const host=$('challengeRivalry');if(!host)return;
  const rows=Object.entries(players).map(([uid,p])=>({uid:uid,p:p,wins:(p.challengeWins||[]).length,xp:Math.max(0,Number(p.challengeBonusXp)||0)})).sort((a,b)=>b.wins-a.wins||b.xp-a.xp||String(a.p.nick||a.p.name||'').localeCompare(String(b.p.nick||b.p.name||''),'pt-BR'));
  if(!rows.length){host.innerHTML='<div class="empty">Ainda não há jogadores no quadro.</div>';return}
- host.innerHTML=rows.map((x,i)=>{const name=x.p.nick||x.p.name||'Jogador',photo=safeUrl(x.p.photo),rank=i===0&&x.wins>0?'👑 ':i===1?'🥈 ':i===2?'🥉 ':'#'+(i+1)+' ';return '<article class="challenge-card rivalry-row"><div class="challenge-card-head"><b>'+rank+(photo?'<img class="rivalry-avatar" src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'')+esc(name)+(x.uid===me?' (você)':'')+'</b><span class="challenge-state">'+x.wins+' vitória(s)</span></div><small>⚡ '+x.xp+' XP conquistados em desafios</small></article>'}).join('');
+ host.innerHTML=rows.map((x,i)=>{const name=x.p.nick||x.p.name||'Jogador',photo=profilePhoto(x.p),rank=i===0&&x.wins>0?'👑 ':i===1?'🥈 ':i===2?'🥉 ':'#'+(i+1)+' ';return '<article class="challenge-card rivalry-row"><div class="challenge-card-head"><b>'+rank+(photo?'<img class="rivalry-avatar" src="'+esc(photo)+'" alt="" referrerpolicy="no-referrer">':'')+esc(name)+(x.uid===me?' (você)':'')+'</b><span class="challenge-state">'+x.wins+' vitória(s)</span></div><small>⚡ '+x.xp+' XP conquistados em desafios</small></article>'}).join('');
 }
 async function loadFriendChallenges(){
  const host=$('friendChallenges');if(!host)return;host.innerHTML='<div class="empty">Atualizando desafios…</div>';renderChallengeFriendOptions();try{await awardCompletedChallenges()}catch(err){console.warn('Não foi possível registrar a recompensa do desafio',err)}
@@ -1217,7 +1235,7 @@ for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>openModal({
 let backlogPreviewToken=0;
 const normalizeGameName=n=>String(n||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function backlogPreviewItem(g){
-  const p=g.player||{},nick=p.nick||p.name||'Jogador',photo=safeUrl(p.photo);
+  const p=g.player||{},nick=p.nick||p.name||'Jogador',photo=profilePhoto(p);
   return `<div class="backlog-preview-item">${photo?`<img alt="" src="${esc(photo)}" referrerpolicy="no-referrer">`:`<span class="backlog-preview-avatar">${esc(nick[0]||'?')}</span>`}
     <div><b>${esc(nick)}</b><small>${g.status==='zerado'?'✅ Zerou':'❌ Abandonou'} · ${num(g.rate)!=null?'⭐ '+g.rate+'/10':'Sem nota'} · ${num(g.hours)!=null?'⏱ '+g.hours+'h':'Horas não informadas'}</small>${g.liked?`<small>👍 ${esc(g.liked)}</small>`:''}${g.bad?`<small>${g.status==='abandonado'?'🚪':'👎'} ${esc(g.bad)}</small>`:''}</div>
     <span class="score">${g.recommend===true?'👍':g.recommend===false?'👎':''}</span>
