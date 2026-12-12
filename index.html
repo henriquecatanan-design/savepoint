@@ -611,7 +611,7 @@ function renderSeasonHall(){
  const host=$('seasonHall');if(!host)return;
  const all=[];
  Object.entries(players).forEach(([uid,p])=>Object.entries(p.seasonStats||{}).forEach(([key,data])=>{
-  const match=key.match(/^(\\d{4})-T([1-4])$/);if(!match)return;
+  const match=key.match(/^(\d{4})-T([1-4])$/);if(!match)return;
   const year=+match[1],q=+match[2],meta=seasonCatalog[q-1],state=seasonState({meta},data),nick=p.nick||p.name||'Jogador';
   all.push({key,year,q,meta,state,nick,uid,photo:safeUrl(p.photo)});
  }));
