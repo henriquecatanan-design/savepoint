@@ -562,8 +562,8 @@ achievementExtras.push(
 {id:'perfect-rating',name:'Nota máxima',desc:'Dê nota 10 a cinco jogos.',icon:'🌠',target:5,category:'Críticas',value:l=>l.filter(g=>g.status!=='jogando'&&num(g.rate)===10).length},
 {id:'low-rating',name:'Sem passar pano',desc:'Dê nota 3 ou menos a cinco jogos.',icon:'🧊',target:5,category:'Críticas',value:l=>l.filter(g=>g.status!=='jogando'&&num(g.rate)!==null&&num(g.rate)<=3).length},
 {id:'all-status',name:'Experimentei de tudo',desc:'Tenha jogos nos três status.',icon:'🔄',target:3,category:'Desafios',value:l=>new Set(l.map(g=>g.status)).size},
-{id:'backlog-10',name:'Planos de jogo',desc:'Mantenha dez jogos na lista Próximos jogos.',icon:'📋',target:10,category:'Coleção',value:l=>(players[achievementUser]?.backlog||[]).length},
-{id:'backlog-25',name:'Fila interminável',desc:'Mantenha 25 jogos na lista Próximos jogos.',icon:'🗂️',target:25,category:'Coleção',value:l=>(players[view||me]?.backlog||[]).length}
+{id:'backlog-10',name:'Planos de jogo',desc:'Mantenha dez jogos na lista Próximos jogos.',icon:'📋',target:10,category:'Coleção',value:(l,u)=>(players[u]?.backlog||[]).length},
+{id:'backlog-25',name:'Fila interminável',desc:'Mantenha 25 jogos na lista Próximos jogos.',icon:'🗂️',target:25,category:'Coleção',value:(l,u)=>(players[u]?.backlog||[]).length}
 );
 for(let i=1;i<=10;i++)achievementExtras.push({id:'secret-'+i,icon:'❔',target:1,category:'Secretas',secret:true,value:[
 l=>l.some(g=>g.status==='zerado'&&g.dlc&&g.recommend===true)?1:0,
@@ -579,7 +579,7 @@ l=>l.filter(g=>g.status==='zerado'&&(g.diff||0)===5).length>=3?1:0
 ][i-1]});
 achievementCatalog.push(...achievementExtras);
 
-function achievementResults(list,achievementUser){achievementUser=achievementUser||view||me;return achievementCatalog.map(a=>{const raw=Math.max(0,a.value(list)),value=Math.min(a.target,raw),done=raw>=a.target;return{...a,value,done,pct:Math.round(value/a.target*100)}})}
+function achievementResults(list,achievementUser){achievementUser=achievementUser||view||me;return achievementCatalog.map(a=>{const raw=Math.max(0,a.value(list,achievementUser)),value=Math.min(a.target,raw),done=raw>=a.target;return{...a,value,done,pct:Math.round(value/a.target*100)}})}
 function renderAchievements(){
  const items=achievementResults(view?shown:mine),unlocked=items.filter(a=>a.done).length,total=items.length,pct=Math.round(unlocked/total*100);
  $('achievementSummary').textContent=unlocked+' de '+total+' desbloqueadas · '+items.filter(a=>a.secret&&!a.done).length+' secretas por descobrir';
