@@ -851,7 +851,7 @@ async function loadCommunityActivity(){
  if(failed)host.insertAdjacentHTML('beforeend','<p class="note" style="grid-column:1/-1">Algumas estantes não puderam ser consultadas. Confira as permissões de leitura no Firebase.</p>');
 }
 function normalizeGameName(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
-function compareGameKey(g){return g.rawgId?'rawg:'+String(g.rawgId):'name:'+normalizeGameName(g.name)}
+function compareGameKey(g){return 'name:'+normalizeGameName(g.name)}
 function renderLibraryCompareOptions(){
  const sel=$('libraryCompareFriend');if(!sel)return;
  const current=sel.value,ids=Object.keys(players).filter(uid=>uid!==me);
@@ -864,12 +864,11 @@ async function loadLibraryCompare(){
  const p=players[uid]||{},nick=p.nick||p.name||'amigo';
  host.innerHTML='<div class="empty">Comparando sua estante com a de '+esc(nick)+'…</div>';
  try{
-  const snap=await getDocs(games(uid)),friendGames=snap.docs.map(d=>d.data()),ownMap=new Map(),friendMap=new Map();
-  mine.forEach(g=>{const k=compareGameKey(g);if(k!=='name:')ownMap.set(k,g)});
-  friendGames.forEach(g=>{const k=compareGameKey(g);if(k!=='name:')friendMap.set(k,g)});
-  const shared=[],onlyMine=[],onlyFriend=[];
-  ownMap.forEach((g,k)=>{if(friendMap.has(k))shared.push({mine:g,friend:friendMap.get(k)});else onlyMine.push(g)});
-  friendMap.forEach((g,k)=>{if(!ownMap.has(k))onlyFriend.push(g)});
+  const snap=await getDocs(games(uid)),friendGames=snap.docs.map(d=>d.data()),ownList=mine.filter(g=>g.name),friendList=friendGames.filter(g=>g.name);
+  const sameGame=(a,b)=>!!(a.rawgId&&b.rawgId&&String(a.rawgId)===String(b.rawgId))||normalizeGameName(a.name)===normalizeGameName(b.name);
+  const shared=[],onlyMine=[],onlyFriend=[],matchedFriend=new Set();
+  ownList.forEach(g=>{const index=friendList.findIndex((f,i)=>!matchedFriend.has(i)&&sameGame(g,f));if(index>=0){matchedFriend.add(index);shared.push({mine:g,friend:friendList[index]})}else onlyMine.push(g)});
+  friendList.forEach((g,i)=>{if(!matchedFriend.has(i))onlyFriend.push(g)});
   shared.sort((a,b)=>String(a.mine.name).localeCompare(String(b.mine.name),'pt-BR'));
   onlyMine.sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
   onlyFriend.sort((a,b)=>String(a.name).localeCompare(String(b.name),'pt-BR'));
