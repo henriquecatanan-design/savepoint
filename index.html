@@ -99,6 +99,7 @@ a{color:var(--cy)}
 .st .j b{color:var(--cy)}.st .z b{color:var(--ok)}.st .a b{color:var(--no)}.st .h b{color:var(--xp)}
 .fav{padding:18px;display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center;border-color:rgba(255,46,136,.5);box-shadow:0 0 30px rgba(255,46,136,.12)}
 .fav .lbl{font:9px var(--pix);color:var(--mg);line-height:1.6}
+.profile-compact{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;padding:15px 18px;margin-top:20px}.profile-compact-avatar{width:62px;height:62px;border-radius:50%;border:3px solid var(--cy);background:var(--panel2);display:grid;place-items:center;font:700 25px var(--hd);overflow:hidden}.profile-compact-avatar img{width:100%;height:100%;object-fit:cover}.profile-compact-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.profile-compact-top h1{font-size:21px}.profile-compact-top span{font:10px var(--pix);background:var(--xp);color:#0a0b14;padding:6px 8px;border-radius:7px}.profile-compact-title{font:700 13px var(--hd);color:var(--mg);margin:3px 0 8px}.profile-compact .xpbar{height:8px}.profile-compact .xpt{font-size:11px;margin-top:4px}.profile-compact .badges{margin-top:7px}.profile-compact .badges span{font-size:10px;padding:3px 7px}
 .season-trophy-shelf{grid-column:1/-1;padding:16px}.profile-trophy-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.profile-trophy-head b{font:700 16px var(--hd);color:var(--xp)}.profile-trophy-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.profile-trophy{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid rgba(180,255,57,.35);border-radius:12px;background:rgba(180,255,57,.06)}.profile-trophy>span{font-size:27px}.profile-trophy b,.profile-trophy small{display:block}.profile-trophy b{font-size:12px}.profile-trophy small{font-size:11px;color:var(--mut);margin-top:3px}.profile-trophy.secret{border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.05)}
 .fav h2{font-size:clamp(22px,3vw,30px);margin:8px 0}
 @media(max-width:900px){.hud{grid-template-columns:minmax(0,1fr)}}
@@ -231,6 +232,32 @@ textarea{min-height:84px;resize:vertical}
  <div id="banner" class="banner hide"></div>
 
  <!-- HUD do perfil (aparece no Início) -->
+
+
+ <!-- INÍCIO -->
+ <div id="v-inicio">
+  <section id="profileCompact" class="panel profile-compact">
+   <div class="profile-compact-avatar" id="compactAvatar">?</div>
+   <div class="profile-compact-main"><div class="profile-compact-top"><h1 id="compactName">Jogador</h1><span id="compactLevel">LV 1</span></div><div class="profile-compact-title" id="compactTitle"></div><div class="xpbar"><i id="compactXpBar"></i></div><div class="xpt" id="compactXpText"></div><div class="badges" id="compactBadges"></div></div>
+  </section>
+  <section class="sec">
+   <div class="sech"><h2><small>&gt; EM ANDAMENTO</small>Jogando agora</h2><button class="pri" data-add>+ Adicionar jogo</button></div>
+   <div class="row" id="nowRow"></div>
+  </section>
+  <section class="sec">
+   <div class="sech"><h2><small>&gt; PROMOÇÕES</small>Ofertas do dia</h2>
+    <div class="pill" id="dealTabs"><button data-d="top" aria-pressed="true">Melhores ofertas</button><button data-d="aaa" aria-pressed="false">Jogos grandes</button><button data-d="free" aria-pressed="false">Grátis agora</button></div></div>
+   <div class="deals" id="deals"></div>
+   <p class="note">Preços em dólar (loja dos EUA) via CheapShark. Toque para abrir a loja e ver o preço em reais.</p>
+  </section>
+  <section class="sec">
+   <div class="sech"><h2><small>&gt; NOTÍCIAS</small>Mundo dos games</h2><button id="newsRe">↻ Atualizar</button></div>
+   <div class="news" id="news"></div>
+  </section>
+ </div>
+
+ <!-- ESTANTE -->
+ <div id="v-estante" class="hide">
  <div class="hud" id="hud">
   <section class="panel card-me">
    <div class="av" id="av"><span id="avIni">?</span><b id="lvl">LV 1</b></div>
@@ -259,27 +286,6 @@ textarea{min-height:84px;resize:vertical}
   </section>
   <section class="panel season-trophy-shelf" id="profileSeasonTrophies"></section>
  </div>
-
- <!-- INÍCIO -->
- <div id="v-inicio">
-  <section class="sec">
-   <div class="sech"><h2><small>&gt; EM ANDAMENTO</small>Jogando agora</h2><button class="pri" data-add>+ Adicionar jogo</button></div>
-   <div class="row" id="nowRow"></div>
-  </section>
-  <section class="sec">
-   <div class="sech"><h2><small>&gt; PROMOÇÕES</small>Ofertas do dia</h2>
-    <div class="pill" id="dealTabs"><button data-d="top" aria-pressed="true">Melhores ofertas</button><button data-d="aaa" aria-pressed="false">Jogos grandes</button><button data-d="free" aria-pressed="false">Grátis agora</button></div></div>
-   <div class="deals" id="deals"></div>
-   <p class="note">Preços em dólar (loja dos EUA) via CheapShark. Toque para abrir a loja e ver o preço em reais.</p>
-  </section>
-  <section class="sec">
-   <div class="sech"><h2><small>&gt; NOTÍCIAS</small>Mundo dos games</h2><button id="newsRe">↻ Atualizar</button></div>
-   <div class="news" id="news"></div>
-  </section>
- </div>
-
- <!-- ESTANTE -->
- <div id="v-estante" class="hide">
   <div class="bar2">
    <div class="pill" id="filt" style="flex:1">
     <button data-f="todos" aria-pressed="true">Todos</button>
@@ -517,7 +523,8 @@ function diffFrom(tags,genres){
 function go(v){
   tab=v;for(const b of $('tabs').children)b.setAttribute('aria-current',b.dataset.v===v);
   for(const k of ['inicio','estante','conquistas','galera'])$('v-'+k).classList.toggle('hide',k!==v);
-  $('hud').classList.toggle('hide',v==='galera');
+  $('hud').classList.toggle('hide',v!=='estante');
+  $('profileCompact').classList.toggle('hide',v!=='inicio');
   if(v==='inicio'){loadDeals();loadNews()}
   if(v==='galera'&&me){renderLibraryCompareOptions();loadCommunityActivity();loadFriendReviews();loadAchievementCompare()}
   scrollTo({top:0,behavior:'smooth'});
@@ -533,7 +540,14 @@ function renderProfileSeasonTrophies(p){
 }
 function renderProfile(){
   const list=view?shown:mine,s=stats(list),p=players[view||me]||{};
-  const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);$('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
+  const displayName=p.nick||p.name||'Jogador';renderProfileSeasonTrophies(p);
+  const compactPhoto=safeUrl(p.photo);
+  $('compactAvatar').innerHTML=compactPhoto?'<img alt="" src="'+esc(compactPhoto)+'" referrerpolicy="no-referrer">':esc((displayName[0]||'?').toUpperCase());
+  $('compactName').textContent=displayName;$('compactLevel').textContent='LV '+s.lv.L;$('compactTitle').textContent=s.title;
+  $('compactXpBar').style.width=(s.lv.into/s.lv.need*100)+'%';
+  $('compactXpText').textContent=s.xp+' XP · faltam '+(s.lv.need-s.lv.into)+' XP para o próximo nível';
+  $('compactBadges').innerHTML=s.badges.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join('');
+$('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
   $('editNick').classList.toggle('hide',!!view);
   const ph=safeUrl(p.photo);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
