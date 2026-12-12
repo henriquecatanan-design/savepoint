@@ -574,7 +574,7 @@ const spGuideSteps=[
 ];
 let spGuideIndex=0,spGuideFocus=null;
 function closeSpGuide(){
- $('spGuide').classList.add('hide');if(spGuideFocus)spGuideFocus.classList.remove('sp-guide-focus');spGuideFocus=null;
+ localStorage.setItem('sp-guide-seen','1');$('spGuide').classList.add('hide');if(spGuideFocus)spGuideFocus.classList.remove('sp-guide-focus');spGuideFocus=null;
 }
 function showSpGuideStep(index){
  spGuideIndex=Math.max(0,Math.min(index,spGuideSteps.length-1));const step=spGuideSteps[spGuideIndex];
@@ -890,7 +890,7 @@ function denied(e){
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
   if(!u){me=null;if(priceCheckTimer){clearInterval(priceCheckTimer);priceCheckTimer=null}$('gate').classList.remove('hide');$('app').classList.add('hide');return}
-  me=u.uid;const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('adminBackupPanel').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administradora: gere o backup geral, baixe cópias individuais e restaure perfis.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';if(admin)updateAdminBackupReminder();$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
+  me=u.uid;if(!localStorage.getItem('sp-guide-seen'))setTimeout(startSpGuide,900);const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('adminBackupPanel').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administradora: gere o backup geral, baixe cópias individuais e restaure perfis.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';if(admin)updateAdminBackupReminder();$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
   unsubs.push(onSnapshot(games(me),s=>{mine=s.docs.map(d=>d.data());if(!view)render()},denied));
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
     if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();renderCommunityNotices();renderSeason();renderSeasonHall();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
