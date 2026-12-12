@@ -1036,7 +1036,7 @@ const fname=g=>(g.name.normalize('NFD').replace(/[^\w\- ]+/g,'').trim()||'jogo')
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
 /* ---------- eventos ---------- */
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(view&&b.dataset.v!=='estante'&&b.dataset.v!=='inicio')backMe();go(b.dataset.v)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(view&&b.dataset.v!=='estante')backMe();go(b.dataset.v)};
 $('filt').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;for(const k of $('filt').children)k.setAttribute('aria-pressed',k===b);renderGrid()};
 $('dealTabs').onclick=e=>{const b=e.target.closest('button');if(b)loadDeals(b.dataset.d)};
 $('newsRe').onclick=()=>loadNews(true);
