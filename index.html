@@ -1110,11 +1110,23 @@ $('adminRestoreFile').onchange=async e=>{
    const p=entry.profile||{},name=p.nick||p.name||'Jogador';
    const opt=document.createElement('option');opt.value=String(entry.uid);opt.textContent=name+' · '+String(entry.uid).slice(0,8);sel.append(opt);
   });
-  sel.disabled=j.scope!=='all-users'||entries.length===0;
+  sel.disabled=entries.length===0;
+  if(j.scope==='personal'&&entries[0]?.uid)sel.value=String(entries[0].uid);
   $('adminRestoreOne').disabled=entries.length===0;
   $('adminRestoreAll').disabled=j.scope!=='all-users';
-  $('adminLoadedInfo').textContent='Arquivo carregado: '+f.name+' · '+entries.length+' perfil(is) encontrado(s).'+(j.scope==='personal'?' Este é um backup individual.':' Backup completo.');
-  toast('Backup carregado. Agora escolha o perfil para restaurar.');
+  const date=j.exportedAt?new Date(j.exportedAt).toLocaleString('pt-BR'):'data não informada';
+  $('adminLoadedInfo').textContent='Arquivo: '+f.name+' · '+(j.scope==='personal'?'Backup individual':'Backup completo com '+entries.length+' perfis')+' · Criado em: '+date+'.';
+  $('adminTarget').onchange=()=>{
+   const uid=sel.value,entry=entries.find(x=>String(x.uid)===uid);
+   if(!entry)return;
+   const p=entry.profile||{},name=p.nick||p.name||'Jogador';
+   $('adminLoadedInfo').textContent='Selecionado: '+name+' · '+(entry.games||[]).length+' jogos no backup · Criado em: '+date+'.';
+  };
+  if(j.scope==='personal'&&entries[0]){
+   const p=entries[0].profile||{},name=p.nick||p.name||'Jogador';
+   $('adminLoadedInfo').textContent='Backup individual de '+name+' · '+entries[0].games.length+' jogos · Criado em: '+date+'.';
+  }
+  toast('Backup carregado. Confira o perfil antes de restaurar.');
  }catch(err){loadedAdminBackup=null;$('adminLoadedInfo').textContent=err.message||'Não foi possível ler o arquivo.';$('adminRestoreOne').disabled=true;$('adminRestoreAll').disabled=true;toast(err.message||'Arquivo inválido.')}
  finally{e.target.value=''}
 };
