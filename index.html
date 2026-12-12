@@ -335,6 +335,7 @@ textarea{min-height:84px;resize:vertical}
     <input id="impFile" type="file" accept="application/json" class="hide">
    </div>
    <p class="note" id="backupHelp">Cada usuário pode baixar e restaurar somente os próprios dados.</p>
+   <p class="note" id="adminBackupReminder" style="margin-top:8px">Lembrete de backup: ainda não há registro neste navegador.</p>
    <div id="adminBackupPanel" class="panel hide" style="margin-top:14px;padding:14px">
     <h3>🛡️ Central de recuperação — ADM</h3>
     <p class="note">Depois de gerar o backup geral, você poderá baixar uma cópia individual de cada jogador ou restaurar um perfil específico.</p>
@@ -725,7 +726,7 @@ function denied(e){
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
   if(!u){me=null;if(priceCheckTimer){clearInterval(priceCheckTimer);priceCheckTimer=null}$('gate').classList.remove('hide');$('app').classList.add('hide');return}
-  me=u.uid;const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('adminBackupPanel').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administradora: gere o backup geral, baixe cópias individuais e restaure perfis.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
+  me=u.uid;const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('adminBackupPanel').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administradora: gere o backup geral, baixe cópias individuais e restaure perfis.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';if(admin)updateAdminBackupReminder();$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
   unsubs.push(onSnapshot(games(me),s=>{mine=s.docs.map(d=>d.data());if(!view)render()},denied));
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
     if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();renderSeason();renderSeasonHall();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
@@ -1035,6 +1036,20 @@ $('share').onclick=async()=>{readForm();if(!cur.name){toast('Digite o nome do jo
 $('png').onclick=async()=>{readForm();if(!cur.name)return;download(await cardPNG(cur),fname(cur));toast('Card baixado!')};
 $('setFav').onclick=async()=>{readForm();try{await pushPlayer({fav:{name:cur.name,img:cur.img||null,nota:cur.rate}});toast('★ Novo melhor jogo de todos!')}catch(e){denied(e)}};
 function isAdmin(){return String(auth.currentUser?.email||'').toLowerCase()===ADMIN_EMAIL}
+const ADMIN_BACKUP_DATE_KEY='savepoint_admin_backup_generated_at';
+function updateAdminBackupReminder(){
+ const host=$('adminBackupReminder');if(!host)return;
+ try{
+  const last=Number(localStorage.getItem(ADMIN_BACKUP_DATE_KEY)||0),now=Date.now();
+  if(!last){host.textContent='📅 Ainda não há backup geral registrado neste navegador. Recomendação: gere um backup completo regularmente.';return}
+  const days=Math.max(0,Math.floor((now-last)/86400000)),date=new Date(last).toLocaleDateString('pt-BR');
+  host.textContent=days>=30?'⚠️ Seu último backup geral foi registrado há '+days+' dias ('+date+'). Está na hora de gerar um novo!':'✅ Último backup geral gerado neste navegador: '+date+' · há '+days+' dia(s).';
+ }catch(e){host.textContent='Lembrete de backup disponível apenas neste navegador.'}
+}
+function markAdminBackupGenerated(){
+ try{localStorage.setItem(ADMIN_BACKUP_DATE_KEY,String(Date.now()))}catch(e){}
+ updateAdminBackupReminder();
+}
 function makePersonalBackup(){
  const p=players[me]||{};
  return {app:'save-point',v:2,scope:'personal',exportedAt:new Date().toISOString(),uid:me,games:mine,fav:p.fav||null,nick:p.nick||'',backlog:p.backlog||[],notifications:p.notifications||[],seasonStats:p.seasonStats||{}};
@@ -1085,6 +1100,7 @@ $('adminBackupBtn').onclick=async()=>{
   const backup={app:'save-point',v:3,scope:'all-users',exportedAt:new Date().toISOString(),exportedBy:auth.currentUser.email,users};
   downloadJSON(backup,'backup-save-point-ADMIN-completo.json');
   renderAdminBackupList(users);
+  markAdminBackupGenerated();
   toast('Backup geral e '+users.length+' perfis individuais preparados!');
  }catch(err){console.warn('Backup geral falhou',err);toast('Falha ao gerar backup. Verifique as permissões do Firebase.')}
  finally{b.disabled=false;b.textContent='🛡️ Gerar backup completo + individuais'}
