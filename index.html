@@ -423,17 +423,32 @@ function stats(list){
   else if(A>Z&&A>=2)title='Mestre do "depois eu volto"';
   else if(Z>=10&&Z>A*3)title='Exterminador de backlog';
   else if(Z>=3&&A===0)title='Nunca deixa um save pra trás';
-  else title=lv.L>=20?'Lenda do 100%':lv.L>=10?'Veterano de checkpoint':lv.L>=5?'Caçador de créditos':'Novato do controle';
+  else title=lv.L>=100?'🏆 Lenda do SAVE POINT':lv.L>=90?'👑 Deus dos controles':lv.L>=80?'🌌 Mestre supremo':lv.L>=70?'🎮 Ícone dos games':lv.L>=60?'💎 Lenda dos consoles':lv.L>=50?'🔥 Veterano lendário':lv.L>=40?'⚔️ Mestre do joystick':lv.L>=30?'🏅 Caçador de conquistas':lv.L>=20?'Lenda do 100%':lv.L>=10?'Veterano de checkpoint':lv.L>=5?'Caçador de créditos':'Novato do controle';
   const b=[];
+  const onlineHours=list.reduce((s,g)=>s+(num(g.onlineHours)||0),0),hard=z.filter(g=>(g.diff||0)>=4).length,dlcCount=z.filter(g=>g.dlc).length;
+  if(list.length>=1)b.push('🎮 Primeiro save');
+  if(Z>=1)b.push('🏁 Primeiro zeramento');
+  if(Z>=5)b.push('⭐ Cinco jogos zerados');
+  if(Z>=10)b.push('🏆 Dez jogos zerados');
+  if(Z>=25)b.push('💫 Coleção de respeito');
+  if(Z>=50)b.push('👑 Meio século de zeramentos');
+  if(A>=1)b.push('🚪 Um até logo?');
   if(A>=5&&A>Z)b.push('👑 Rei do Abandono');
-  if(z.filter(g=>(g.diff||0)>=4).length>=3)b.push('💀 Sofredor profissional');
-  if(z.filter(g=>g.dlc).length>=3)b.push('🧩 Fiel às DLCs');
+  if(hard>=3)b.push('💀 Sofredor profissional');
+  if(dlcCount>=3)b.push('🧩 Fiel às DLCs');
+  if(dlcCount>=10)b.push('🧩 Caçador de expansões');
+  if(hrs>=50)b.push('⌛ Cinquenta horas de jogo');
   if(hrs>=200)b.push('⏳ Maratonista');
+  if(hrs>=500)b.push('🕰️ Vida no controle');
+  if(hrs>=1000)b.push('🌟 Mil horas lendárias');
+  if(onlineHours>=100)b.push('🌐 Centena online');
+  if(onlineHours>=500)b.push('🌐 Lenda multiplayer');
   if(j.length>=4)b.push('🤹 Joga tudo ao mesmo tempo');
+  if(rated.length>=10)b.push('📝 Crítico da galera');
   if(avg!=null&&rated.length>=5&&avg<6)b.push('🧐 Crítico exigente');
   if(avg!=null&&rated.length>=5&&avg>=9)b.push('💖 Coração mole');
   if(Z>=1&&A===0&&Z<3)b.push('🌱 Começou bem');
-  return{Z,A,J:j.length,xp,completionXp,onlineXp,lv,hrs,title,badges:b};
+  return{Z,A,J:j.length,xp,completionXp,onlineXp,lv,hrs,onlineHours,title,badges:b};
 }
 function diffFrom(tags,genres){
   const s=new Set([...(tags||[]),...(genres||[])].map(t=>t.slug));
