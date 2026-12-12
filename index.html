@@ -329,10 +329,12 @@ textarea{min-height:84px;resize:vertical}
   <section class="sec">
    <div class="sech"><h2><small>&gt; MEMORY CARD</small>Backup</h2></div>
    <div class="tools" id="tools">
-    <button id="expBtn">⬇ Baixar backup</button>
-    <button id="impBtn">⬆ Restaurar backup</button><input id="impFile" type="file" accept="application/json" class="hide">
+    <button id="expBtn">⬇ Backup do meu perfil</button>
+    <button id="impBtn">⬆ Restaurar meu perfil</button>
+    <button id="adminBackupBtn" class="hide">🛡️ Backup completo de todos</button>
+    <input id="impFile" type="file" accept="application/json" class="hide">
    </div>
-   <p class="note">Seus jogos ficam salvos na nuvem. O backup é uma cópia extra no aparelho, por garantia.</p>
+   <p class="note" id="backupHelp">Cada usuário pode baixar e restaurar somente os próprios dados.</p>
   </section>
  </div>
  <footer class="note">SAVE POINT · dados de jogos e capas: RAWG.io · promoções: CheapShark · notícias: IGN Brasil</footer>
@@ -386,6 +388,7 @@ textarea{min-height:84px;resize:vertical}
 
 <script type="module">
 /* ===================== CONFIGURAÇÃO — preencha aqui ===================== */
+const ADMIN_EMAIL = 'henrique.catanan2000@gmail.com';
 const CONFIG = {
   appName: "SAVE POINT",
   rawgKey: "5392ee0aaf6e429882c53cf4790bc3b5",
@@ -711,7 +714,7 @@ function denied(e){
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
   if(!u){me=null;if(priceCheckTimer){clearInterval(priceCheckTimer);priceCheckTimer=null}$('gate').classList.remove('hide');$('app').classList.add('hide');return}
-  me=u.uid;$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
+  me=u.uid;const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administrador: backup individual ou cópia completa de todos os usuários. A restauração continua sendo individual.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
   unsubs.push(onSnapshot(games(me),s=>{mine=s.docs.map(d=>d.data());if(!view)render()},denied));
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
     if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();renderSeason();renderSeasonHall();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
@@ -1020,9 +1023,30 @@ $('share').onclick=async()=>{readForm();if(!cur.name){toast('Digite o nome do jo
   open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')};
 $('png').onclick=async()=>{readForm();if(!cur.name)return;download(await cardPNG(cur),fname(cur));toast('Card baixado!')};
 $('setFav').onclick=async()=>{readForm();try{await pushPlayer({fav:{name:cur.name,img:cur.img||null,nota:cur.rate}});toast('★ Novo melhor jogo de todos!')}catch(e){denied(e)}};
+function isAdmin(){return String(auth.currentUser?.email||'').toLowerCase()===ADMIN_EMAIL}
+function makePersonalBackup(){
+ const p=players[me]||{};
+ return {app:'save-point',v:2,scope:'personal',exportedAt:new Date().toISOString(),uid:me,games:mine,fav:p.fav||null,nick:p.nick||'',backlog:p.backlog||[],notifications:p.notifications||[],seasonStats:p.seasonStats||{}};
+}
 $('expBtn').onclick=()=>{
- const p=players[me]||{},backup={app:'save-point',v:2,exportedAt:new Date().toISOString(),games:mine,fav:p.fav||null,nick:p.nick||'',backlog:p.backlog||[],notifications:p.notifications||[],seasonStats:p.seasonStats||{}};
- download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'backup-save-point-completo.json');toast('Backup completo baixado! Guarde esse arquivo em um lugar seguro.');
+ const backup=makePersonalBackup();
+ download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'backup-save-point-perfil.json');
+ toast('Backup do seu perfil baixado!');
+};
+$('adminBackupBtn').onclick=async()=>{
+ if(!isAdmin()){toast('Acesso exclusivo da administração.');return}
+ const b=$('adminBackupBtn');b.disabled=true;b.textContent='⏳ Preparando backup…';
+ try{
+  const snap=await getDocs(collection(fs,'users'));
+  const users=await Promise.all(snap.docs.map(async d=>{
+   const gamesSnap=await getDocs(games(d.id));
+   return {uid:d.id,profile:d.data(),games:gamesSnap.docs.map(g=>g.data())};
+  }));
+  const backup={app:'save-point',v:3,scope:'all-users',exportedAt:new Date().toISOString(),exportedBy:auth.currentUser.email,users};
+  download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'backup-save-point-ADMIN-completo.json');
+  toast('Backup completo de '+users.length+' usuários baixado!');
+ }catch(err){console.warn('Backup geral falhou',err);toast('Não foi possível acessar todos os dados. Verifique as permissões do Firebase.')}
+ finally{b.disabled=false;b.textContent='🛡️ Backup completo de todos'}
 };
 $('impBtn').onclick=()=>$('impFile').click();
 $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
