@@ -151,6 +151,7 @@ a{color:var(--cy)}
 .rank img,.rank .ini{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-weight:700}
 .rank .nm{font-weight:700}.rank .sub{font-size:13px;color:var(--mut)}.rank .lv{font:11px var(--pix);color:var(--xp);white-space:nowrap}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.notify-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--mg);color:white;font-size:11px;font-weight:700}.notify-panel{position:fixed;right:18px;top:72px;width:min(420px,calc(100vw - 24px));max-height:70vh;overflow:auto;z-index:9;padding:14px;background:var(--panel);border:1px solid var(--cy);border-radius:16px;box-shadow:0 16px 50px #0009}.notify-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.notify-top button{min-height:34px;padding:0 9px;font-size:12px}.notify-item{padding:12px 4px;border-top:1px solid var(--line);font-size:14px}.notify-item a{font-weight:700}.notify-item small{display:block;color:var(--mut)}
 .backlog-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.backlog-item b{display:block}.backlog-item .sub{font-size:12px;color:var(--mut)}.backlog-actions{display:flex;gap:6px;flex-wrap:wrap}.backlog-actions button{min-height:36px;padding:0 10px;font-size:13px}@media(max-width:560px){.backlog-item{grid-template-columns:minmax(0,1fr)}.backlog-actions button{flex:1}}
 footer{padding:40px 0 60px}
 
@@ -214,10 +215,11 @@ textarea{min-height:84px;resize:vertical}
    <button data-v="estante" aria-current="false">Estante</button>
    <button data-v="galera" aria-current="false">Galera</button>
   </div>
-  <div class="me-mini"><img id="miniAv" alt="" referrerpolicy="no-referrer" class="hide"><button id="logout">Sair</button></div>
+  <div class="me-mini"><button id="notifyBtn" type="button" aria-label="Notificações">🔔 <span id="notifyCount" class="notify-count hide">0</span></button><button id="logout">Sair</button><img id="miniAv" alt="" referrerpolicy="no-referrer" class="hide"></div>
  </div>
 </nav>
 
+<div id="notifyPanel" class="notify-panel hide"><div class="notify-top"><b>Notificações</b><div><button id="checkPrices" type="button">↻ Verificar preços</button><button id="closeNotify" type="button">✕</button></div></div><div id="notifyList"></div><p class="note">Os preços são consultados enquanto o site está aberto.</p></div>
 <main class="wrap">
  <div id="viewBanner" class="banner hide"><span id="viewTxt"></span><button id="backMe">← Voltar pro meu perfil</button></div>
  <div id="banner" class="banner hide"></div>
@@ -285,7 +287,7 @@ textarea{min-height:84px;resize:vertical}
   <section class="sec" id="backlogSection">
    <div class="sech"><h2><small>&gt; PRÓXIMA FASE</small>Próximos jogos</h2></div>
    <div class="panel" style="padding:16px">
-    <div class="bar2" style="margin:0 0 12px"><input id="backlogName" type="text" placeholder="Nome do jogo que quero jogar…" aria-label="Nome do próximo jogo" style="flex:1;min-width:180px"><label class="chk"><input type="checkbox" id="backlogOwned"> Já tenho esse jogo</label><button class="pri" id="backlogAdd">+ Adicionar à lista</button></div>
+    <div class="bar2" style="margin:0 0 12px"><input id="backlogName" type="text" placeholder="Nome do jogo que quero jogar…" aria-label="Nome do próximo jogo" style="flex:1;min-width:180px"><label class="chk"><input type="checkbox" id="backlogOwned"> Já tenho esse jogo</label><input id="backlogPrice" type="number" min="0" step="0.01" placeholder="Preço máximo (R$)" aria-label="Preço máximo em reais" style="width:160px"><button class="pri" id="backlogAdd">+ Adicionar à lista</button></div>
     <p class="note">Organize seus próximos jogos por prioridade. Quando começar um, ele vai para sua estante como “Jogando”.</p>
     <div id="backlogList" class="rank"></div>
    </div>
@@ -391,7 +393,7 @@ if(!CONFIG.firebase.authDomain||CONFIG.firebase.authDomain.includes('COLE_AQUI')
 const fb=initializeApp(CONFIG.firebase);
 const auth=getAuth(fb);
 const fs=initializeFirestore(fb,{localCache:persistentLocalCache()});
-let me=null,mine=[],shown=[],players={},view=null,unsubView=null,filter='todos',cur=null,unsubs=[],tab='inicio';
+let me=null,mine=[],shown=[],players={},view=null,unsubView=null,filter='todos',cur=null,unsubs=[],tab='inicio',priceCheckBusy=false,priceCheckTimer=null;
 
 /* ---------- XP e títulos ---------- */
 function gxp(g){
@@ -477,7 +479,7 @@ function renderRank(){
 function renderBacklog(){
   const list=players[view||me]?.backlog||[];
   $('backlogSection').classList.toggle('hide',!!view);
-  $('backlogList').innerHTML=list.length?list.map((g,i)=>`<div class="backlog-item" data-id="${esc(g.id)}"><div><b>${i+1}. ${esc(g.name)}</b><span class="sub">${g.owned?'📦 Já tenho':'🛒 Ainda quero comprar'}</span></div><div class="backlog-actions"><button data-back="up" ${i===0?'disabled':''}>↑</button><button data-back="down" ${i===list.length-1?'disabled':''}>↓</button><button data-back="start" class="pri">▶ Começar</button><button data-back="remove">✕</button></div></div>`).join(''):'<div class="empty"><b>Sua lista está vazia</b>Adicione os jogos que pretende jogar depois.</div>';
+  $('backlogList').innerHTML=list.length?list.map((g,i)=>`<div class="backlog-item" data-id="${esc(g.id)}"><div><b>${i+1}. ${esc(g.name)}</b><span class="sub">${g.owned?'📦 Já tenho':'🛒 Ainda quero comprar'}${!g.owned&&num(g.maxPriceBRL)!=null?' · até '+Number(g.maxPriceBRL).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):''}</span></div><div class="backlog-actions"><button data-back="up" ${i===0?'disabled':''}>↑</button><button data-back="down" ${i===list.length-1?'disabled':''}>↓</button><button data-back="start" class="pri">▶ Começar</button><button data-back="remove">✕</button></div></div>`).join(''):'<div class="empty"><b>Sua lista está vazia</b>Adicione os jogos que pretende jogar depois.</div>';
 }
 const render=()=>{renderProfile();renderGrid();renderBacklog()};
 
@@ -516,6 +518,9 @@ async function loadDeals(mode=dealMode,force){
    :'<div class="empty"><b>Sem ofertas carregadas agora</b>Tente de novo daqui a pouco.</div>';
 }
 
+function renderNotifications(){const items=players[me]?.notifications||[],unread=items.filter(n=>!n.read).length;$('notifyCount').textContent=unread;$('notifyCount').classList.toggle('hide',!unread);$('notifyList').innerHTML=items.length?items.map(n=>`<div class="notify-item"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.name)} por ${Number(n.priceBRL).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</a><small>Seu limite: ${Number(n.maxPriceBRL).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})} · ${esc(n.store||'Loja')}</small></div>`).join(''):'<div class="empty">Nenhuma notificação por enquanto.</div>'}
+async function checkPriceAlerts(){if(priceCheckBusy||!me)return;const wish=(players[me]?.backlog||[]).filter(g=>!g.owned&&num(g.maxPriceBRL)!=null);if(!wish.length){toast('Não há jogos com alerta de preço configurado.');return}priceCheckBusy=true;$('checkPrices').disabled=true;$('checkPrices').textContent='Consultando…';try{const rd=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL').then(r=>{if(!r.ok)throw 0;return r.json()}),rate=Number(rd.rates?.BRL);if(!rate)throw 0;const found=[];for(const item of wish){try{const matches=await fetch('https://www.cheapshark.com/api/1.0/games?title='+encodeURIComponent(item.name)+'&limit=5').then(r=>{if(!r.ok)throw 0;return r.json()});const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(),needle=norm(item.name),match=(matches||[]).find(g=>norm(g.external)===needle)||(matches||[]).find(g=>norm(g.external).includes(needle)||needle.includes(norm(g.external)));if(!match?.gameID)continue;const detail=await fetch('https://www.cheapshark.com/api/1.0/games?id='+encodeURIComponent(match.gameID)).then(r=>{if(!r.ok)throw 0;return r.json()});const best=(detail.deals||[]).filter(d=>Number.isFinite(Number(d.price))).sort((a,b)=>Number(a.price)-Number(b.price))[0];if(!best)continue;const priceBRL=Number(best.price)*rate;if(priceBRL>Number(item.maxPriceBRL))continue;const id=best.dealID||match.cheapestDealID||'';found.push({key:item.id+':'+id,name:item.name,priceBRL,maxPriceBRL:Number(item.maxPriceBRL),store:STORES[best.storeID]||'Loja',url:id?'https://www.cheapshark.com/redirect?dealID='+encodeURIComponent(id):'https://www.cheapshark.com/',created:Date.now(),read:false})}catch(e){}}const old=players[me]?.notifications||[],keys=new Set(old.map(n=>n.key)),added=found.filter(n=>!keys.has(n.key));if(added.length){const notifications=[...added,...old].slice(0,30);await setDoc(doc(fs,'users',me),{notifications,priceCheckedAt:Date.now()},{merge:true});players[me]={...(players[me]||{}),notifications};renderNotifications();toast(added.length+' oferta(s) dentro do seu preço! 🔔')}else{await setDoc(doc(fs,'users',me),{priceCheckedAt:Date.now()},{merge:true});toast('Verificação concluída. Nenhuma nova oferta dentro dos seus limites.')}}catch(e){toast('Não consegui verificar os preços agora. Tente novamente mais tarde.')}finally{priceCheckBusy=false;$('checkPrices').disabled=false;$('checkPrices').textContent='↻ Verificar preços'}}
+$('notifyBtn').onclick=()=>{$('notifyPanel').classList.toggle('hide');renderNotifications()};$('closeNotify').onclick=()=>$('notifyPanel').classList.add('hide');$('checkPrices').onclick=checkPriceAlerts;$('notifyList').onclick=async e=>{if(!e.target.closest('a'))return;const next=(players[me]?.notifications||[]).map(n=>({...n,read:true}));try{await setDoc(doc(fs,'users',me),{notifications:next},{merge:true});players[me]={...(players[me]||{}),notifications:next};renderNotifications()}catch(err){denied(err)}};
 /* ---------- dados ---------- */
 const games=u=>collection(fs,'users',u,'games');
 async function pushPlayer(extra={}){
@@ -528,11 +533,11 @@ function denied(e){
 }
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
-  if(!u){me=null;$('gate').classList.remove('hide');$('app').classList.add('hide');return}
+  if(!u){me=null;if(priceCheckTimer){clearInterval(priceCheckTimer);priceCheckTimer=null}$('gate').classList.remove('hide');$('app').classList.add('hide');return}
   me=u.uid;$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
   unsubs.push(onSnapshot(games(me),s=>{mine=s.docs.map(d=>d.data());if(!view)render()},denied));
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
-    if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile()},denied));
+    if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
 });
 const AUTH_ERR={
   'auth/unauthorized-domain':'Este endereço não está autorizado. No Firebase: Authentication → Configurações → Domínios autorizados → adicione '+location.hostname,
@@ -679,8 +684,9 @@ $('newsRe').onclick=()=>loadNews(true);
 $('q').oninput=renderGrid;
 for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>openModal({id:crypto.randomUUID(),status:'jogando',_new:true,rate:8,dlcs:[]});
 async function saveBacklog(list){await setDoc(doc(fs,'users',me),{backlog:list,updated:Date.now()},{merge:true});players[me]={...(players[me]||{}),backlog:list};renderBacklog()}
-$('backlogAdd').onclick=async()=>{const name=$('backlogName').value.trim().slice(0,120);if(!name){toast('Digite o nome do jogo.');$('backlogName').focus();return}const list=[...(players[me]?.backlog||[])];if(list.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast('Esse jogo já está na lista.');return}list.push({id:crypto.randomUUID(),name,owned:$('backlogOwned').checked,added:Date.now()});try{await saveBacklog(list);$('backlogName').value='';$('backlogOwned').checked=false;toast('Adicionado aos próximos jogos!')}catch(e){denied(e)}};
+$('backlogAdd').onclick=async()=>{const name=$('backlogName').value.trim().slice(0,120);if(!name){toast('Digite o nome do jogo.');$('backlogName').focus();return}const list=[...(players[me]?.backlog||[])];const owned=$('backlogOwned').checked,price=num($('backlogPrice').value);if(!owned&&price===null){toast('Informe o preço máximo em reais.');$('backlogPrice').focus();return}if(list.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast('Esse jogo já está na lista.');return}list.push({id:crypto.randomUUID(),name,owned,maxPriceBRL:owned?null:price,added:Date.now()});try{await saveBacklog(list);$('backlogName').value='';$('backlogOwned').checked=false;$('backlogPrice').value='';toast('Adicionado aos próximos jogos!')}catch(e){denied(e)}};
 $('backlogName').onkeydown=e=>{if(e.key==='Enter')$('backlogAdd').click()};
+$('backlogOwned').onchange=()=>{$('backlogPrice').classList.toggle('hide',$('backlogOwned').checked);if($('backlogOwned').checked)$('backlogPrice').value=''};
 $('backlogList').onclick=async e=>{const b=e.target.closest('button[data-back]');if(!b)return;const row=b.closest('[data-id]'),list=[...(players[me]?.backlog||[])],i=list.findIndex(g=>g.id===row.dataset.id);if(i<0)return;const action=b.dataset.back;
   try{if(action==='remove'){list.splice(i,1);await saveBacklog(list);toast('Removido da lista.');return}
     if(action==='up'&&i>0)[list[i-1],list[i]]=[list[i],list[i-1]];
