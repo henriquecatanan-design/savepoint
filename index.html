@@ -151,6 +151,7 @@ a{color:var(--cy)}
 .rank img,.rank .ini{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--panel2);display:grid;place-items:center;font-weight:700}
 .rank .nm{font-weight:700}.rank .sub{font-size:13px;color:var(--mut)}.rank .lv{font:11px var(--pix);color:var(--xp);white-space:nowrap}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.backlog-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.backlog-item b{display:block}.backlog-item .sub{font-size:12px;color:var(--mut)}.backlog-actions{display:flex;gap:6px;flex-wrap:wrap}.backlog-actions button{min-height:36px;padding:0 10px;font-size:13px}@media(max-width:560px){.backlog-item{grid-template-columns:minmax(0,1fr)}.backlog-actions button{flex:1}}
 footer{padding:40px 0 60px}
 
 /* ---- login ---- */
@@ -281,6 +282,14 @@ textarea{min-height:84px;resize:vertical}
    <button class="pri" data-add>+ Adicionar jogo</button>
   </div>
   <div class="grid" id="grid"></div>
+  <section class="sec" id="backlogSection">
+   <div class="sech"><h2><small>&gt; PRÓXIMA FASE</small>Próximos jogos</h2></div>
+   <div class="panel" style="padding:16px">
+    <div class="bar2" style="margin:0 0 12px"><input id="backlogName" type="text" placeholder="Nome do jogo que quero jogar…" aria-label="Nome do próximo jogo" style="flex:1;min-width:180px"><label class="chk"><input type="checkbox" id="backlogOwned"> Já tenho esse jogo</label><button class="pri" id="backlogAdd">+ Adicionar à lista</button></div>
+    <p class="note">Organize seus próximos jogos por prioridade. Quando começar um, ele vai para sua estante como “Jogando”.</p>
+    <div id="backlogList" class="rank"></div>
+   </div>
+  </section>
  </div>
 
  <!-- GALERA -->
@@ -465,7 +474,12 @@ function renderRank(){
   $('rank').innerHTML=arr.length?arr.map((p,k)=>{const ph=safeUrl(p.photo);return `<button data-u="${esc(p.i)}"><span class="pos">#${k+1}</span>${ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span class="ini">${esc((p.nick||p.name||'?')[0])}</span>`}<span><span class="nm">${esc(p.nick||p.name||'Alguém')}${p.i===me?' (você)':''}</span><br><span class="sub">${esc(p.title||'')} · ✅ ${+p.Z||0} · ❌ ${+p.A||0} · 🎮 ${+p.J||0}</span></span><span class="lv">LV ${+p.L||1}</span></button>`}).join('')
    :'<div class="empty"><b>Ninguém no ranking ainda</b>Salve seu primeiro jogo.</div>';
 }
-const render=()=>{renderProfile();renderGrid()};
+function renderBacklog(){
+  const list=players[view||me]?.backlog||[];
+  $('backlogSection').classList.toggle('hide',!!view);
+  $('backlogList').innerHTML=list.length?list.map((g,i)=>`<div class="backlog-item" data-id="${esc(g.id)}"><div><b>${i+1}. ${esc(g.name)}</b><span class="sub">${g.owned?'📦 Já tenho':'🛒 Ainda quero comprar'}</span></div><div class="backlog-actions"><button data-back="up" ${i===0?'disabled':''}>↑</button><button data-back="down" ${i===list.length-1?'disabled':''}>↓</button><button data-back="start" class="pri">▶ Começar</button><button data-back="remove">✕</button></div></div>`).join(''):'<div class="empty"><b>Sua lista está vazia</b>Adicione os jogos que pretende jogar depois.</div>';
+}
+const render=()=>{renderProfile();renderGrid();renderBacklog()};
 
 /* ---------- notícias (RSS via rss2json, grátis) ---------- */
 const cacheGet=k=>{try{const c=JSON.parse(localStorage.getItem(k));if(c&&Date.now()-c.t<30*60e3)return c.d}catch(e){}return null};
@@ -664,6 +678,17 @@ $('dealTabs').onclick=e=>{const b=e.target.closest('button');if(b)loadDeals(b.da
 $('newsRe').onclick=()=>loadNews(true);
 $('q').oninput=renderGrid;
 for(const b of document.querySelectorAll('[data-add]'))b.onclick=()=>openModal({id:crypto.randomUUID(),status:'jogando',_new:true,rate:8,dlcs:[]});
+async function saveBacklog(list){await setDoc(doc(fs,'users',me),{backlog:list,updated:Date.now()},{merge:true});players[me]={...(players[me]||{}),backlog:list};renderBacklog()}
+$('backlogAdd').onclick=async()=>{const name=$('backlogName').value.trim().slice(0,120);if(!name){toast('Digite o nome do jogo.');$('backlogName').focus();return}const list=[...(players[me]?.backlog||[])];if(list.some(g=>g.name.toLowerCase()===name.toLowerCase())){toast('Esse jogo já está na lista.');return}list.push({id:crypto.randomUUID(),name,owned:$('backlogOwned').checked,added:Date.now()});try{await saveBacklog(list);$('backlogName').value='';$('backlogOwned').checked=false;toast('Adicionado aos próximos jogos!')}catch(e){denied(e)}};
+$('backlogName').onkeydown=e=>{if(e.key==='Enter')$('backlogAdd').click()};
+$('backlogList').onclick=async e=>{const b=e.target.closest('button[data-back]');if(!b)return;const row=b.closest('[data-id]'),list=[...(players[me]?.backlog||[])],i=list.findIndex(g=>g.id===row.dataset.id);if(i<0)return;const action=b.dataset.back;
+  try{if(action==='remove'){list.splice(i,1);await saveBacklog(list);toast('Removido da lista.');return}
+    if(action==='up'&&i>0)[list[i-1],list[i]]=[list[i],list[i-1]];
+    if(action==='down'&&i<list.length-1)[list[i+1],list[i]]=[list[i],list[i+1]];
+    if(action==='start'){const item=list[i],id=crypto.randomUUID();await setDoc(doc(games(me),id),{id,name:item.name,status:'jogando',rate:8,hours:null,hltb:null,liked:'',bad:'',dlc:false,dlcs:[],img:null,year:'',genre:'',platforms:'',diff:2,rawgId:null,updated:Date.now()});mine.push({id,name:item.name,status:'jogando',rate:8,updated:Date.now()});list.splice(i,1);await saveBacklog(list);await pushPlayer();render();toast('Jogo movido para “Jogando”!');return}
+    await saveBacklog(list);
+  }catch(err){denied(err)}
+};
 const openFromList=e=>{const b=e.target.closest('.g');if(!b)return;const g=(view?shown:mine).find(x=>x.id===b.dataset.id);if(g)openModal(structuredClone(g))};
 $('grid').onclick=openFromList;$('nowRow').onclick=openFromList;
 $('rank').onclick=e=>{const b=e.target.closest('button[data-u]');if(b)openFriend(b.dataset.u)};
