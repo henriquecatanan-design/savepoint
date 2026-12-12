@@ -331,10 +331,19 @@ textarea{min-height:84px;resize:vertical}
    <div class="tools" id="tools">
     <button id="expBtn">⬇ Backup do meu perfil</button>
     <button id="impBtn">⬆ Restaurar meu perfil</button>
-    <button id="adminBackupBtn" class="hide">🛡️ Backup completo de todos</button>
+    <button id="adminBackupBtn" class="hide">🛡️ Gerar backup completo + individuais</button>
     <input id="impFile" type="file" accept="application/json" class="hide">
    </div>
    <p class="note" id="backupHelp">Cada usuário pode baixar e restaurar somente os próprios dados.</p>
+   <div id="adminBackupPanel" class="panel hide" style="margin-top:14px;padding:14px">
+    <h3>🛡️ Central de recuperação — ADM</h3>
+    <p class="note">Depois de gerar o backup geral, você poderá baixar uma cópia individual de cada jogador ou restaurar um perfil específico.</p>
+    <div id="adminIndividualList" class="stack"></div>
+    <div class="fld"><label class="lab" for="adminTarget">Perfil que deseja restaurar</label><select id="adminTarget"><option value="">Selecione um usuário…</option></select></div>
+    <div class="tools"><button id="adminRestoreOne">Restaurar perfil selecionado</button><button id="adminRestoreAll">Restaurar backup completo</button></div>
+    <input id="adminRestoreFile" type="file" accept="application/json" class="hide">
+    <p class="note">A restauração adiciona ou atualiza os dados do backup; não apaga jogos que não estejam no arquivo.</p>
+   </div>
   </section>
  </div>
  <footer class="note">SAVE POINT · dados de jogos e capas: RAWG.io · promoções: CheapShark · notícias: IGN Brasil</footer>
@@ -714,7 +723,7 @@ function denied(e){
 onAuthStateChanged(auth,u=>{
   unsubs.forEach(f=>f());unsubs=[];
   if(!u){me=null;if(priceCheckTimer){clearInterval(priceCheckTimer);priceCheckTimer=null}$('gate').classList.remove('hide');$('app').classList.add('hide');return}
-  me=u.uid;const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administrador: backup individual ou cópia completa de todos os usuários. A restauração continua sendo individual.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
+  me=u.uid;const admin=isAdmin();$('adminBackupBtn').classList.toggle('hide',!admin);$('adminBackupPanel').classList.toggle('hide',!admin);$('backupHelp').textContent=admin?'Administradora: gere o backup geral, baixe cópias individuais e restaure perfis.':'Você pode baixar e restaurar somente os dados do seu próprio perfil.';$('gate').classList.add('hide');$('app').classList.remove('hide');go('inicio');
   unsubs.push(onSnapshot(games(me),s=>{mine=s.docs.map(d=>d.data());if(!view)render()},denied));
   unsubs.push(onSnapshot(collection(fs,'users'),s=>{players={};s.docs.forEach(d=>players[d.id]=d.data());
     if(!players[me])pushPlayer().catch(()=>{});renderRank();renderProfile();renderBacklog();renderNotifications();renderSeason();renderSeasonHall();if(!priceCheckTimer){checkPriceAlerts();priceCheckTimer=setInterval(checkPriceAlerts,60*60*1000)}},denied));
@@ -1033,20 +1042,82 @@ $('expBtn').onclick=()=>{
  download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'backup-save-point-perfil.json');
  toast('Backup do seu perfil baixado!');
 };
+let adminBackupCache=null;
+function individualFromEntry(entry,uid){
+ const p=entry.profile||{};
+ return {app:'save-point',v:3,scope:'personal',exportedAt:new Date().toISOString(),uid,games:Array.isArray(entry.games)?entry.games:[],fav:p.fav||null,nick:p.nick||'',backlog:p.backlog||[],notifications:p.notifications||[],seasonStats:p.seasonStats||{},profile:p};
+}
+function downloadJSON(data,name){download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name)}
+function safeFileName(v){return String(v||'jogador').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'jogador'}
+function renderAdminBackupList(users){
+ const host=$('adminIndividualList'),select=$('adminTarget');
+ host.innerHTML='';select.innerHTML='<option value="">Selecione um usuário…</option>';
+ users.forEach(entry=>{
+  const uid=entry.uid,p=entry.profile||{},nick=p.nick||p.name||'Jogador';
+  const opt=document.createElement('option');opt.value=uid;opt.textContent=nick+' · '+uid.slice(0,8);select.append(opt);
+  const row=document.createElement('div');row.className='tools';
+  const label=document.createElement('span');label.textContent=nick+' · '+entry.games.length+' jogos';row.append(label);
+  const btn=document.createElement('button');btn.textContent='⬇ Backup individual';btn.onclick=()=>downloadJSON(individualFromEntry(entry,uid),'backup-save-point-'+safeFileName(nick)+'.json');row.append(btn);host.append(row);
+ });
+ $('adminBackupPanel').classList.remove('hide');
+}
+async function restoreUserEntry(entry){
+ if(!entry||!entry.uid||!entry.profile||!Array.isArray(entry.games))throw new Error('Dados do perfil incompletos.');
+ const uid=String(entry.uid);
+ await setDoc(doc(fs,'users',uid),entry.profile,{merge:true});
+ for(const game of entry.games){
+  if(!game?.id||!game.name||!ST[game.status])continue;
+  await setDoc(doc(games(uid),String(game.id)),game,{merge:true});
+ }
+}
 $('adminBackupBtn').onclick=async()=>{
  if(!isAdmin()){toast('Acesso exclusivo da administração.');return}
- const b=$('adminBackupBtn');b.disabled=true;b.textContent='⏳ Preparando backup…';
+ const b=$('adminBackupBtn');b.disabled=true;b.textContent='⏳ Preparando…';
  try{
   const snap=await getDocs(collection(fs,'users'));
   const users=await Promise.all(snap.docs.map(async d=>{
    const gamesSnap=await getDocs(games(d.id));
    return {uid:d.id,profile:d.data(),games:gamesSnap.docs.map(g=>g.data())};
   }));
+  adminBackupCache=users;
   const backup={app:'save-point',v:3,scope:'all-users',exportedAt:new Date().toISOString(),exportedBy:auth.currentUser.email,users};
-  download(new Blob([JSON.stringify(backup,null,2)],{type:'application/json'}),'backup-save-point-ADMIN-completo.json');
-  toast('Backup completo de '+users.length+' usuários baixado!');
- }catch(err){console.warn('Backup geral falhou',err);toast('Não foi possível acessar todos os dados. Verifique as permissões do Firebase.')}
- finally{b.disabled=false;b.textContent='🛡️ Backup completo de todos'}
+  downloadJSON(backup,'backup-save-point-ADMIN-completo.json');
+  renderAdminBackupList(users);
+  toast('Backup geral e '+users.length+' perfis individuais preparados!');
+ }catch(err){console.warn('Backup geral falhou',err);toast('Falha ao gerar backup. Verifique as permissões do Firebase.')}
+ finally{b.disabled=false;b.textContent='🛡️ Gerar backup completo + individuais'}
+};
+$('adminRestoreOne').onclick=()=>{
+ if(!isAdmin())return toast('Acesso exclusivo da administração.');
+ if(!$('adminTarget').value)return toast('Selecione um perfil primeiro.');
+ $('adminRestoreFile').dataset.mode='one';$('adminRestoreFile').click();
+};
+$('adminRestoreAll').onclick=()=>{
+ if(!isAdmin())return toast('Acesso exclusivo da administração.');
+ $('adminRestoreFile').dataset.mode='all';$('adminRestoreFile').click();
+};
+$('adminRestoreFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  if(!isAdmin())throw new Error('Acesso exclusivo da administração.');
+  const j=JSON.parse(await f.text());if(j.app!=='save-point')throw new Error('Arquivo não reconhecido.');
+  const mode=e.target.dataset.mode;
+  if(mode==='all'){
+   if(j.scope!=='all-users'||!Array.isArray(j.users))throw new Error('Selecione um backup completo de todos os usuários.');
+   if(!confirm('Isso vai adicionar/atualizar os perfis e jogos de '+j.users.length+' usuários. Continuar?'))return;
+   for(const entry of j.users)await restoreUserEntry(entry);
+   toast('Backup geral restaurado: '+j.users.length+' perfis processados.');
+  }else{
+   const uid=$('adminTarget').value;
+   let entry=null;
+   if(j.scope==='all-users')entry=j.users?.find(x=>x.uid===uid);
+   else if(j.scope==='personal'&&j.uid===uid)entry={uid,profile:j.profile||{nick:j.nick||'',fav:j.fav||null,backlog:j.backlog||[],notifications:j.notifications||[],seasonStats:j.seasonStats||{}},games:j.games||[]};
+   if(!entry)throw new Error('O arquivo não contém o perfil selecionado. Escolha o backup geral ou o backup individual correto.');
+   if(!confirm('Restaurar os dados de '+($('adminTarget').selectedOptions[0]?.textContent||uid)+'?'))return;
+   await restoreUserEntry(entry);toast('Perfil restaurado com sucesso!');
+  }
+ }catch(err){console.warn('Restauração administrativa falhou',err);toast(err.message||'Não foi possível restaurar. Confira as regras do Firebase.')}
+ finally{e.target.value=''}
 };
 $('impBtn').onclick=()=>$('impFile').click();
 $('impFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;
