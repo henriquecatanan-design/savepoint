@@ -166,6 +166,7 @@ footer{padding:40px 0 60px}
 .md h2{font-size:28px;margin-bottom:14px;padding-right:50px}
 .x{position:absolute;top:14px;right:14px;width:44px;padding:0;font-size:20px}
 .fld{margin-top:16px}.fld>label,.lab{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.online-panel{padding:14px;border:1px solid rgba(0,229,255,.35);border-radius:14px;background:rgba(0,229,255,.045)}.online-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.online-head .lab{margin:0 0 4px}.online-panel #onlineSettings{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.online-panel input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
 .fld input[type=number],textarea,#gname{width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;font-size:16px}
 textarea{min-height:84px;resize:vertical}
 .srch{position:relative}
@@ -313,9 +314,13 @@ textarea{min-height:84px;resize:vertical}
     <div class="sug hide" id="sug"></div>
    </div>
    <div class="note" id="srchNote">Digite e escolha o jogo: capa, DLCs e tempo médio vêm sozinhos.</div>
-   <div class="fld"><span class="lab">Status</span>
+   <div class="fld"><span class="lab">Status do jogo</span>
     <div class="seg" id="seg"><button data-s="jogando">🎮 Jogando</button><button data-s="zerado">✅ Zerei</button><button data-s="abandonado">❌ Abandonei</button></div>
    </div>
+   <section class="online-panel fld" aria-labelledby="onlineTitle">
+    <div class="online-head"><div><span class="lab" id="onlineTitle">🌐 Modo online</span><div class="note">Configuração independente do status do jogo.</div></div><label class="chk"><input type="checkbox" id="onlineChk"> Jogo possui modo online</label></div>
+    <div id="onlineSettings" class="hide"><label for="onlineHours">Total de horas acumuladas no modo online</label><input id="onlineHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex.: 120"><div class="note">Você recebe 1 XP por hora na primeira atualização e, depois, somente pelas horas novas.</div></div>
+   </section>
    <div class="two">
     <div><div id="fCover"></div></div>
     <div>
@@ -323,7 +328,6 @@ textarea{min-height:84px;resize:vertical}
      <div class="fld hide" id="dlcF"><label class="chk"><input type="checkbox" id="dlcChk"> Zerei com DLC</label><div class="note" id="dlcNames"></div></div>
      <div class="fld" id="rateF"><label for="rate">Nota</label><div class="rate"><input id="rate" type="range" min="0" max="10" step="0.5" value="8"><b id="rateV">8</b></div></div>
      <div class="fld"><label for="hrs">Quanto tempo eu levei de verdade (horas)</label><input id="hrs" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex.: 42"></div>
-     <div class="fld"><label class="chk"><input type="checkbox" id="onlineChk"> Este jogo também tem modo online</label><label for="onlineHours">Total de horas acumuladas no modo online</label><input id="onlineHours" type="number" min="0" step="0.5" inputmode="decimal" placeholder="ex.: 120"><div class="note">Informe o total atual. Você recebe 1 XP por hora registrada; na primeira vez, as horas informadas também valem XP. Depois, só as horas novas geram pontos.</div></div>
      <div class="fld"><label for="hltb">Tempo no HowLongToBeat (história, horas)</label><input id="hltb" type="number" min="0" step="0.5" inputmode="decimal"><div class="note">Vem com a média da RAWG; ajuste pelo HLTB se quiser.</div></div>
     </div>
    </div>
@@ -600,7 +604,7 @@ function fill(){
   $('gname').value=g.name||'';
   for(const b of $('seg').children)b.setAttribute('aria-pressed',b.dataset.s===g.status);
   $('rate').value=g.rate??8;$('rateV').textContent=g.rate??8;$('hrs').value=g.hours??'';$('hltb').value=g.hltb??'';
-  $('onlineChk').checked=!!g.online;$('onlineHours').value=g.onlineHours??'';
+  $('onlineChk').checked=!!g.online;$('onlineHours').value=g.onlineHours??'';$('onlineSettings').classList.toggle('hide',!g.online);
   $('liked').value=g.liked||'';$('bad').value=g.bad||'';
   $('badL').textContent=g.status==='abandonado'?'Por que eu abandonei':'Ponto negativo';
   $('rateF').classList.toggle('hide',g.status==='jogando');
@@ -671,6 +675,7 @@ $('gname').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(deb
 $('sug').onclick=e=>{const b=e.target.closest('button');if(b)pick(sugs[+b.dataset.i])};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;readForm();cur.status=b.dataset.s;fill()};
 $('rate').oninput=()=>$('rateV').textContent=$('rate').value;
+$('onlineChk').onchange=()=>{$('onlineSettings').classList.toggle('hide',!$('onlineChk').checked)};
 $('save').onclick=async()=>{readForm();if(!cur.name){toast('Digite o nome do jogo.');$('gname').focus();return}
   if(cur.online&&cur.onlineHoursInput===null){toast('Informe o total de horas online.');$('onlineHours').focus();return}
   const requestedOnlineHours=cur.onlineHoursInput;
