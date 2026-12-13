@@ -1,49 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <radialGradient id="bg"><stop stop-color="#32105b"/><stop offset=".62" stop-color="#160d2d"/><stop offset="1" stop-color="#070916"/></radialGradient>
- <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f04cff"/><stop offset=".5" stop-color="#8e38ff"/><stop offset="1" stop-color="#00dfff"/></linearGradient>
- <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6840a8"/><stop offset=".35" stop-color="#252044"/><stop offset=".72" stop-color="#111329"/><stop offset="1" stop-color="#54226f"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0a6"/><stop offset=".42" stop-color="#f7b72e"/><stop offset="1" stop-color="#a85a13"/></linearGradient>
- <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff3a9b"/><stop offset="1" stop-color="#7d145c"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="bg"><stop stop-color="#38105d"/><stop offset="1" stop-color="#080914"/></radialGradient>
+ <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7d35c9"/><stop offset=".48" stop-color="#241448"/><stop offset="1" stop-color="#080d25"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#fff0a3"/><stop offset=".45" stop-color="#e8a92c"/><stop offset="1" stop-color="#8e4c12"/></linearGradient>
+ <linearGradient id="neon"><stop stop-color="#fa42ef"/><stop offset="1" stop-color="#6b5cff"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<circle cx="256" cy="256" r="246" fill="url(#bg)" stroke="url(#rim)" stroke-width="13"/>
-<circle cx="256" cy="256" r="224" fill="none" stroke="#a34bff" stroke-opacity=".32" stroke-width="3"/>
-<path d="M68 420Q83 324 164 302L256 334 348 302Q429 324 444 420L400 463H112Z" fill="#15152d" stroke="#8d43c9" stroke-width="8"/>
-<!-- layered shoulder plates -->
-<path d="M83 353Q138 321 193 357L180 399Q127 377 93 404Z" fill="url(#armor)" stroke="#a65cff" stroke-width="7"/>
-<path d="M76 399Q129 371 181 406L169 447Q119 426 88 450Z" fill="url(#armor)" stroke="#d34dff" stroke-width="6"/>
-<path d="M329 356Q383 321 429 353L419 404Q375 378 332 399Z" fill="url(#armor)" stroke="#a65cff" stroke-width="7"/>
-<path d="M331 406Q382 371 436 399L424 450Q383 426 343 447Z" fill="url(#armor)" stroke="#d34dff" stroke-width="6"/>
-<!-- neck guard -->
-<path d="M177 280Q256 322 335 280L355 382Q256 430 157 382Z" fill="#18162e" stroke="#a14ce0" stroke-width="8"/>
-<path d="M167 326Q256 374 345 326L334 357Q256 404 178 357Z" fill="url(#cloth)" stroke="#ff58bd" stroke-width="5"/>
-<!-- helmet rear silhouette -->
-<path d="M119 239Q111 115 214 79Q302 43 380 119Q414 154 405 246L366 295 143 295Z" fill="#21183d" stroke="#a54df0" stroke-width="10"/>
+<circle cx="256" cy="256" r="246" fill="url(#bg)" stroke="#b84cff" stroke-width="12"/>
+<circle cx="256" cy="256" r="220" fill="none" stroke="#542b9c" stroke-width="5"/>
+<!-- crescent crest -->
+<path d="M178 104Q176 21 236 28Q252 31 256 49Q261 31 279 28Q338 22 334 104Q318 76 289 73Q271 70 256 96Q241 70 221 73Q193 76 178 104Z" fill="url(#gold)" stroke="#ffe6a1" stroke-width="5"/>
+<path d="M256 48Q240 77 256 111Q272 77 256 48Z" fill="#ffdf72" opacity=".9"/>
 <!-- helmet dome -->
-<path d="M139 218Q140 109 250 91Q354 76 393 180L367 239 158 257Z" fill="url(#armor)" stroke="#d15aff" stroke-width="8"/>
-<path d="M157 173Q205 105 286 112Q344 116 379 167" fill="none" stroke="#8c65c9" stroke-width="8"/>
-<path d="M163 193L205 143 232 158 193 213Z" fill="#51357d" stroke="#b76cff" stroke-width="5"/>
-<path d="M210 139L252 112 278 128 242 169Z" fill="#342653" stroke="#8c5acb" stroke-width="5"/>
-<path d="M278 128L315 127 349 158 318 179Z" fill="#32224e" stroke="#a45de0" stroke-width="5"/>
-<!-- gold crescent crest -->
-<path d="M240 137Q191 90 183 24Q213 75 258 86Q303 93 337 50Q331 117 282 150Q259 163 240 137Z" fill="url(#gold)" stroke="#ffe28a" stroke-width="7" stroke-linejoin="round"/>
-<path d="M211 72Q234 112 271 119Q302 124 326 101" fill="none" stroke="#fff0b0" stroke-width="5" opacity=".8"/>
+<path d="M105 256Q104 111 256 91Q408 111 407 256L376 292H136Z" fill="url(#armor)" stroke="#b85cff" stroke-width="11"/>
+<path d="M125 226Q143 122 256 112Q369 122 387 226" fill="none" stroke="#f04bff" stroke-width="9" opacity=".9"/>
+<path d="M153 157L256 124 359 157 344 187 256 164 168 187Z" fill="#140f2b" stroke="#8f45dc" stroke-width="7"/>
 <!-- face mask -->
-<path d="M157 226Q255 191 367 224L350 313Q327 351 260 370Q196 351 174 309Z" fill="#0b1024" stroke="#7d4ab2" stroke-width="8"/>
-<path d="M179 250Q211 216 250 239L226 265 185 270Z" fill="#fa2ce8" filter="url(#glow)"/>
-<path d="M271 239Q313 216 348 250L342 270 301 265Z" fill="#fa2ce8" filter="url(#glow)"/>
-<path d="M181 278L235 275M281 275L338 278" stroke="#a9f5ff" stroke-width="4" opacity=".8"/>
-<path d="M258 262L242 326 263 339 282 326" fill="#14172e" stroke="#8c58bf" stroke-width="6"/>
-<path d="M229 350L256 361 284 350" fill="none" stroke="#522b76" stroke-width="7"/>
-<!-- cheek guards -->
-<path d="M148 232L118 271 143 319 177 302 166 263Z" fill="#382653" stroke="#a45ae0" stroke-width="7"/>
-<path d="M369 232L398 271 373 319 339 302 350 263Z" fill="#382653" stroke="#a45ae0" stroke-width="7"/>
-<path d="M128 278L155 296M384 296L411 278" stroke="#e65bff" stroke-width="5"/>
-<!-- scarf flowing across chest -->
-<path d="M93 309Q151 293 203 328Q267 370 337 322Q381 295 420 320L401 359Q359 344 327 373Q256 422 183 373Q137 342 103 363Z" fill="url(#cloth)" stroke="#ff5dbd" stroke-width="8"/>
-<path d="M115 326Q169 320 207 350Q270 395 333 347" fill="none" stroke="#ff9ad9" stroke-width="6" opacity=".8"/>
-<path d="M125 347Q157 352 183 374" fill="none" stroke="#7d145c" stroke-width="5"/>
-<!-- tiny armor studs -->
-<g fill="url(#gold)" stroke="#ffdc84" stroke-width="2"><circle cx="128" cy="377" r="6"/><circle cx="157" cy="414" r="5"/><circle cx="385" cy="377" r="6"/><circle cx="355" cy="414" r="5"/></g>
+<path d="M143 222L194 185 256 201 318 185 369 222 352 347 256 410 160 347Z" fill="#090c20" stroke="#9b46db" stroke-width="10"/>
+<path d="M165 239L220 221 248 242 232 277 180 286Z" fill="#1b1239" stroke="#f02be8" stroke-width="6"/>
+<path d="M347 239L292 221 264 242 280 277 332 286Z" fill="#1b1239" stroke="#f02be8" stroke-width="6"/>
+<!-- glowing eyes -->
+<path d="M181 255L222 242 241 256 216 269 183 267Z" fill="#ff49f2" filter="url(#glow)"/>
+<path d="M331 255L290 242 271 256 296 269 329 267Z" fill="#ff49f2" filter="url(#glow)"/>
+<!-- nose ridge and mask -->
+<path d="M256 231L238 319 256 342 274 319Z" fill="#24153f" stroke="#a24ce6" stroke-width="6"/>
+<path d="M174 303L223 293 256 321 289 293 338 303 321 357 256 393 191 357Z" fill="url(#armor)" stroke="#9c4be3" stroke-width="8"/>
+<path d="M204 333L256 349 308 333 292 365 256 383 220 365Z" fill="#070b1c" stroke="#ec38e8" stroke-width="5"/>
+<!-- red scarf -->
+<path d="M107 354Q170 328 214 365Q257 400 302 365Q351 328 405 356L388 415Q340 398 305 431Q257 476 209 431Q168 398 124 419Z" fill="#9e145c" stroke="#e83c9e" stroke-width="9"/>
+<path d="M123 376Q174 361 213 392Q256 426 299 392Q346 359 389 379" fill="none" stroke="#ff72c5" stroke-width="7"/>
+<!-- shoulder armor -->
+<path d="M76 433L120 364 184 391 205 486H70Z" fill="url(#armor)" stroke="#8b42d4" stroke-width="9"/>
+<path d="M436 433L392 364 328 391 307 486H442Z" fill="url(#armor)" stroke="#8b42d4" stroke-width="9"/>
+<path d="M102 417L151 405 173 459 112 463Z M410 417L361 405 339 459 400 463Z" fill="#15102c" stroke="#d94cff" stroke-width="6"/>
+<path d="M256 412L278 442 256 477 234 442Z" fill="url(#gold)" stroke="#ffdc85" stroke-width="5"/>
 </svg>
