@@ -267,6 +267,10 @@ textarea{min-height:84px;resize:vertical}
    <div class="profile-compact-main"><div class="profile-compact-top"><h1 id="compactName">Jogador</h1><span id="compactLevel">LV 1</span></div><div class="profile-compact-title" id="compactTitle"></div><div class="xpbar"><i id="compactXpBar"></i></div><div class="xpt" id="compactXpText"></div><div class="badges" id="compactBadges"></div></div>
   </section>
   <section class="sec">
+   <div class="sech"><h2><small>&gt; NOTÍCIAS EM DESTAQUE</small>Fique por dentro do mundo gamer</h2><button id="newsRe">↻ Atualizar</button></div>
+   <div class="news" id="news"></div>
+  </section>
+  <section class="sec">
    <div class="sech"><h2><small>&gt; EM ANDAMENTO</small>Jogando agora</h2><button class="pri" data-add>+ Adicionar jogo</button></div>
    <div class="row" id="nowRow"></div>
   </section>
@@ -276,10 +280,7 @@ textarea{min-height:84px;resize:vertical}
    <div class="deals" id="deals"></div>
    <p class="note">Preços internacionais convertidos para reais como estimativa. Use “Ver preço na Steam Brasil” para conferir o valor regional da Steam. A integração de várias lojas brasileiras depende de uma API pública compatível.</p>
   </section>
-  <section class="sec">
-   <div class="sech"><h2><small>&gt; NOTÍCIAS</small>Mundo dos games</h2><button id="newsRe">↻ Atualizar</button></div>
-   <div class="news" id="news"></div>
-  </section>
+  
  </div>
 
  <!-- ESTANTE -->
@@ -515,7 +516,8 @@ const CONFIG = {
   },
   // Fontes de notícias (feeds RSS). Pode adicionar outras.
   newsFeeds: [
-    { name: "IGN Brasil", url: "https://br.ign.com/feed.xml" }
+    { name: "IGN Brasil", url: "https://br.ign.com/feed.xml" },
+    { name: "Voxel · Estadão", url: "https://www.estadao.com.br/arc/outboundfeeds/feeds/rss/sections/tecmundo/voxel/" }
   ]
 };
 /* ======================================================================== */
@@ -597,7 +599,8 @@ function diffFrom(tags,genres){
 
 const spGuideSteps=[
  {view:'inicio',title:'Seu ponto de partida',text:'Aqui você encontra os jogos em andamento, promoções e notícias do mundo gamer. Use o menu superior para visitar as outras áreas.',target:'#v-inicio .profile-compact'},
- {view:'inicio',title:'Promoções e notícias',text:'Role a página inicial para ver ofertas, preços estimados em reais e notícias. Confira sempre o preço final na loja antes de comprar.',target:'#dealTabs'},
+ {view:'inicio',title:'Notícias em destaque',text:'Logo abaixo do seu perfil ficam as notícias recentes da IGN Brasil e do Voxel, com links para ler as matérias nos sites originais.',target:'#news'},
+ {view:'inicio',title:'Promoções do dia',text:'Aqui você encontra ofertas de jogos, jogos grandes e opções gratuitas. Os valores em reais são estimativas; confira o preço final na loja.',target:'#dealTabs'},
  {view:'estante',title:'Sua estante gamer',text:'Aqui ficam seus jogos. Adicione pela busca, escolha se está jogando, zerou ou abandonou e registre nota, horas, DLCs e sua opinião.',target:'#grid'},
  {view:'estante',title:'Seus próximos jogos',text:'Monte uma lista de desejos, defina preço máximo e acompanhe alertas de ofertas. Quando comprar, marque como adquirido.',target:'#backlogSection'},
  {view:'conquistas',title:'Conquistas e evolução',text:'Acompanhe XP, níveis, medalhas, temporadas e missões semanais. Algumas recompensas precisam ser resgatadas depois de cumprir os objetivos.',target:'#weeklyMissions'},
@@ -678,7 +681,7 @@ function renderProfileInsights(list){
  const rows=items=>items.length?items.map(([name,n])=>'<div class="insight-row"><div><span>'+esc(name)+'</span><div class="insight-track"><i style="width:'+Math.round(n/Math.max(...items.map(x=>x[1]))*100)+'%"></i></div></div><b>'+n+'</b></div>').join(''):'<div class="note">Ainda sem dados suficientes.</div>';
  host.innerHTML='<div class="insight-head"><div><b>📊 RAIO-X DA ESTANTE</b><small>Estatísticas calculadas a partir dos seus jogos registrados</small></div><strong>'+total+' jogos</strong></div><div class="insight-stats"><article><b>'+avg+'</b><small>Nota média</small></article><article><b>'+rate+'%</b><small>Taxa de zeramento</small></article><article><b>'+rated.length+'</b><small>Jogos avaliados</small></article><article><b>'+Math.round(games.reduce((a,g)=>a+(num(g.onlineHours)||0),0))+'h</b><small>Horas online</small></article></div><div class="insight-columns"><div><h3>Gêneros mais jogados</h3>'+rows(genres)+'</div><div><h3>Plataformas da coleção</h3>'+rows(platforms)+'</div></div><div class="insight-top">'+(topHours?'<span>⏱️ Maior dedicação: <b>'+esc(topHours.name)+'</b> · '+Number(topHours.hours)+'h</span>':'<span>Registre as horas dos jogos para descobrir sua maior dedicação.</span>')+'</div>';
 }
-const SP_AVATARS=[{"id":"cyber-hood","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/cyber-hood.svg"},{"id":"neon-bot","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/neon-bot.svg"},{"id":"space-cat","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/space-cat.svg"},{"id":"arcane-mage","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/arcane-mage.svg"},{"id":"dragon","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/dragon.svg"},{"id":"pixel-skull","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-skull.svg"},{"id":"star-ranger","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/star-ranger.svg"},{"id":"forest-rogue","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/forest-rogue.svg"},{"id":"battle-helm","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/battle-helm.svg"},{"id":"gamer-panda","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/gamer-panda.svg"},{"id":"mystery-cube","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/mystery-cube.svg"},{"id":"game-queen","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/game-queen.svg"}];
+const SP_AVATARS=[{"id":"cyber-hood","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/cyber-hood.svg"},{"id":"neon-bot","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/neon-bot.svg"},{"id":"space-cat","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/space-cat.svg"},{"id":"arcane-mage","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/arcane-mage.svg"},{"id":"dragon","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/dragon.svg"},{"id":"pixel-skull","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-skull.svg"},{"id":"star-ranger","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/star-ranger.svg"},{"id":"forest-rogue","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/forest-rogue.svg"},{"id":"battle-helm","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/battle-helm.svg"},{"id":"gamer-panda","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/gamer-panda.svg"},{"id":"mystery-cube","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/mystery-cube.svg"},{"id":"game-queen","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/game-queen.svg"},{"id":"pixel-rogue","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-rogue.svg"},{"id":"pixel-knight","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-knight.svg"},{"id":"pixel-slime","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-slime.svg"},{"id":"pixel-wizard","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-wizard.svg"},{"id":"pixel-fox","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-fox.svg"},{"id":"pixel-alien","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-alien.svg"},{"id":"pixel-mecha","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-mecha.svg"},{"id":"pixel-vampire","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-vampire.svg"},{"id":"pixel-ninja","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-ninja.svg"},{"id":"pixel-phoenix","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-phoenix.svg"},{"id":"pixel-golem","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-golem.svg"},{"id":"pixel-witch","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/pixel-witch.svg"},{"id":"arcade-ghost","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/arcade-ghost.svg"},{"id":"neon-wolf","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/neon-wolf.svg"},{"id":"cosmic-jelly","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/cosmic-jelly.svg"},{"id":"cyber-samurai","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/cyber-samurai.svg"},{"id":"retro-joystick","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/retro-joystick.svg"},{"id":"star-pilot","url":"https://henriquecatanan-design.github.io/savepoint/assets/avatars/star-pilot.svg"}];
 const profilePhoto=p=>safeUrl(p?.avatarPhoto)||safeUrl(p?.photo);
 function renderProfile(){
   const list=view?shown:mine,p=players[view||me]||{},s=stats(list,p.challengeBonusXp||0);
@@ -885,7 +888,7 @@ async function loadNews(force){
   if(!items){
     $('news').innerHTML='<div class="skel"></div>'.repeat(3);
     const res=await Promise.allSettled(CONFIG.newsFeeds.map(f=>fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f.url)).then(r=>r.json()).then(j=>{if(j.status!=='ok')throw 0;return j.items.map(i=>({src:f.name,t:i.title,l:i.link,img:i.enclosure?.link||i.thumbnail||'',d:Date.parse(String(i.pubDate).replace(' ','T')+'Z')||0}))})));
-    items=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).sort((a,b)=>b.d-a.d).slice(0,9);
+    items=res.filter(r=>r.status==='fulfilled').flatMap(r=>r.value).sort((a,b)=>b.d-a.d).slice(0,4);
     if(items.length)cacheSet('sp-news',items);
   }
   $('news').innerHTML=items.length?items.map((n,i)=>{const l=safeUrl(n.l),im=safeUrl(n.img);return l?`<a class="nw${i===0?' big':''}" href="${esc(l)}" target="_blank" rel="noopener"><div class="im"${im?` style="background-image:url('${esc(im)}')"`:''}></div><div class="tx"><div class="src">${esc(n.src)} · ${n.d?ago(n.d):''}</div><h3>${esc(n.t)}</h3></div></a>`:''}).join('')
