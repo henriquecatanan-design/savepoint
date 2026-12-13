@@ -1,1 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><radialGradient id="b"><stop stop-color="#28204b"/><stop offset="1" stop-color="#070711"/></radialGradient><linearGradient id="r"><stop stop-color="#d946ef"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#00d9f5"/></linearGradient></defs><circle cx="256" cy="256" r="246" fill="url(#b)" stroke="url(#r)" stroke-width="12"/><circle cx="256" cy="220" r="142" fill="#10152d" stroke="#a855f7" stroke-width="8"/><path d="M113 229Q102 61 256 67Q410 61 399 229L370 185 348 125 311 153 278 116 239 151 202 119 164 190Z" fill="#171020" stroke="#00d9f5" stroke-width="9"/><ellipse cx="256" cy="230" rx="103" ry="119" fill="#a96f61"/><path d="M153 211Q155 98 256 100Q357 98 359 211L337 172 310 145 281 165 253 137 220 163 188 146 170 183Z" fill="#171020" stroke="#d946ef" stroke-width="8"/><path d="M197 229q13-8 28 0m62 0q15-8 28 0" stroke="#201329" stroke-width="13" stroke-linecap="round"/><path d="M256 230l-9 37 13 5" fill="none" stroke="#7d4c46" stroke-width="7" stroke-linecap="round"/><path d="M230 292q26 12 52 0" fill="none" stroke="#5c2847" stroke-width="8" stroke-linecap="round"/><path d="M120 435Q140 330 256 330Q372 330 392 435Z" fill="#15152e" stroke="#a855f7" stroke-width="9"/><path d="M150 204V184Q150 93 256 93Q362 93 362 184V204" fill="none" stroke="#00d9f5" stroke-width="19"/><rect x="124" y="190" width="44" height="82" rx="17" fill="#24204c" stroke="#00d9f5" stroke-width="8"/><rect x="344" y="190" width="44" height="82" rx="17" fill="#24204c" stroke="#00d9f5" stroke-width="8"/><path d="M210 345l46-40 46 40-46 31Z" fill="#f5bf4f" stroke="#a855f7" stroke-width="7"/><text x="256" y="438" text-anchor="middle" font-family="Arial" font-size="66" font-weight="900" fill="white">KYUSAI</text><rect x="153" y="453" width="206" height="46" rx="20" fill="#10162b" stroke="#00d9f5" stroke-width="5"/><text x="256" y="486" text-anchor="middle" font-family="Arial" font-size="34" font-weight="900" fill="#00d9f5">ADM</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+  <radialGradient id="bg"><stop stop-color="#29204f"/><stop offset="1" stop-color="#090b1b"/></radialGradient>
+  <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e45cff"/><stop offset=".52" stop-color="#8b5cf6"/><stop offset="1" stop-color="#00e5ff"/></linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#30205c"/><stop offset="1" stop-color="#111a38"/></linearGradient>
+</defs>
+<circle cx="256" cy="256" r="246" fill="url(#bg)" stroke="url(#neon)" stroke-width="12"/>
+<circle cx="256" cy="242" r="178" fill="#11152d" stroke="#6c48bd" stroke-width="5"/>
+<!-- shoulders and hoodie -->
+<path d="M88 454Q105 337 205 324L256 355 307 324Q407 337 424 454Z" fill="url(#hood)" stroke="#00d9f5" stroke-width="8"/>
+<path d="M190 344L256 405 322 344 302 454H210Z" fill="#17152f" stroke="#a855f7" stroke-width="6"/>
+<path d="M237 397L256 419 275 397" fill="none" stroke="#00d9f5" stroke-width="6" stroke-linecap="round"/>
+<!-- neck -->
+<path d="M218 294H294V356Q256 384 218 356Z" fill="#a96f61"/>
+<!-- ears -->
+<ellipse cx="151" cy="226" rx="23" ry="39" fill="#a96f61"/>
+<ellipse cx="361" cy="226" rx="23" ry="39" fill="#a96f61"/>
+<!-- face -->
+<path d="M154 183Q154 99 256 99Q358 99 358 183V239Q358 310 256 333Q154 310 154 239Z" fill="#bd806d"/>
+<!-- hair: short masculine cut -->
+<path d="M145 216Q127 123 190 88Q224 66 270 78Q345 79 369 151L358 211 337 174 322 142 293 157 270 128 239 153 211 131 184 166 163 205Z" fill="#171322" stroke="#00d9f5" stroke-width="8" stroke-linejoin="round"/>
+<path d="M159 172Q178 105 252 100Q316 94 351 151" fill="none" stroke="#5c347f" stroke-width="9" stroke-linecap="round"/>
+<!-- eyebrows and eyes -->
+<path d="M190 211Q215 197 239 211M273 211Q298 197 322 211" fill="none" stroke="#39202b" stroke-width="11" stroke-linecap="round"/>
+<path d="M199 232Q215 241 231 232M281 232Q297 241 313 232" fill="none" stroke="#252039" stroke-width="8" stroke-linecap="round"/>
+<!-- glasses -->
+<g fill="none" stroke="#10172c" stroke-width="11">
+  <rect x="177" y="211" width="77" height="58" rx="19"/>
+  <rect x="258" y="211" width="77" height="58" rx="19"/>
+  <path d="M254 232Q256 225 258 232M177 226L158 219M335 226L354 219"/>
+</g>
+<g fill="none" stroke="#00e5ff" stroke-width="4">
+  <path d="M185 218h60M266 218h60" opacity=".8"/>
+</g>
+<!-- nose and smile -->
+<path d="M256 239L246 276Q256 284 269 276" fill="none" stroke="#8e574f" stroke-width="7" stroke-linecap="round"/>
+<path d="M228 299Q256 314 284 299" fill="none" stroke="#5b2a42" stroke-width="8" stroke-linecap="round"/>
+<!-- headset -->
+<path d="M137 231V195Q137 75 256 75Q375 75 375 195V231" fill="none" stroke="url(#neon)" stroke-width="17"/>
+<rect x="119" y="202" width="43" height="91" rx="18" fill="#24204c" stroke="#00d9f5" stroke-width="8"/>
+<rect x="350" y="202" width="43" height="91" rx="18" fill="#24204c" stroke="#00d9f5" stroke-width="8"/>
+<path d="M140 247h0M372 247h0" stroke="#e45cff" stroke-width="8" stroke-linecap="round"/>
+<!-- subtle unique crest, no lettering -->
+<path d="M256 365L272 382 256 399 240 382Z" fill="#f5bf4f" stroke="#e45cff" stroke-width="5"/>
+<path d="M256 372V391M247 382H265" stroke="#fff1a8" stroke-width="4" stroke-linecap="round"/>
+</svg>
