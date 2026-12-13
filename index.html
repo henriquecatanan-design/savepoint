@@ -210,6 +210,7 @@ textarea{min-height:84px;resize:vertical}
 .community-notices{display:grid;gap:8px}.community-notice{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.community-notice.unread{border-left:3px solid var(--mg);background:rgba(255,46,136,.055)}.community-notice>span:first-child{font-size:22px}.community-notice b,.community-notice small{display:block}.community-notice b{font-size:12px}.community-notice small{font-size:11px;color:var(--mut);margin-top:3px}.community-notice button{min-height:34px;padding:0 9px;font-size:11px}@media(max-width:520px){.community-notice{grid-template-columns:30px minmax(0,1fr)}.community-notice button{grid-column:2;justify-self:start}}
 .sp-guide{position:fixed;inset:0;z-index:10050;display:grid;place-items:end center;padding:18px}.sp-guide.hide{display:none}.sp-guide-shade{position:absolute;inset:0;background:rgba(3,6,14,.72);backdrop-filter:blur(2px)}.sp-guide-card{position:relative;width:min(560px,100%);padding:18px 20px;box-shadow:0 18px 70px rgba(0,0,0,.55);border:1px solid var(--cy)}.sp-guide-top{display:flex;justify-content:space-between;align-items:center;color:var(--cy);font:700 11px var(--hd);letter-spacing:.08em}.sp-guide-top button{min-height:34px;padding:0 10px}.sp-guide-progress{height:5px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0}.sp-guide-progress i{display:block;height:100%;width:0;background:var(--cy);transition:width .2s}.sp-guide-card h2{font:700 22px var(--hd);margin:8px 0}.sp-guide-card p{color:var(--mut);line-height:1.55;font-size:14px}.sp-guide-actions{display:flex;justify-content:space-between;gap:10px;margin:16px 0 10px}.sp-guide-card>small{display:block;color:var(--mut);font-size:10px}.sp-guide-focus{position:relative!important;z-index:10051!important;outline:3px solid var(--cy)!important;outline-offset:5px!important;box-shadow:0 0 0 9999px rgba(3,6,14,.28)!important;border-radius:12px!important}@media(max-width:600px){.sp-guide{padding:10px}.sp-guide-card{padding:15px}.sp-guide-card h2{font-size:19px}}
 .sp-avatar-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px;margin:14px 0;max-height:55vh;overflow:auto}.sp-avatar-choice{display:grid;justify-items:center;gap:5px;padding:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-transform:capitalize}.sp-avatar-choice img{width:76px;height:76px;border-radius:50%;object-fit:cover}.sp-avatar-choice:hover{border-color:var(--cy);transform:translateY(-2px)}#avatarPicker{z-index:120}#spSupportDock{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;align-items:center;gap:8px}#spSupportDock button{border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:0 8px 28px #0008;border-radius:999px;padding:11px 15px;font-weight:800}#spSupportDock #spHelpOpen{width:42px;height:42px;padding:0;font-size:22px;background:var(--cy);color:#06101b;border-color:var(--cy)}.sp-help-panel,.sp-feedback-panel{position:fixed;right:18px;bottom:72px;z-index:81;width:min(420px,calc(100vw - 28px));max-height:min(72vh,680px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 16px 55px #000b}.sp-help-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}.sp-help-head small{color:var(--cy);font-weight:900;letter-spacing:1px}.sp-help-head h3{margin:4px 0}.sp-help-head>button{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:7px 10px}.sp-help-faq{display:grid;gap:8px;margin:12px 0}.sp-help-item{border:1px solid var(--line);border-radius:12px;padding:11px;background:var(--panel2)}.sp-help-item summary{font-weight:800;cursor:pointer}.sp-help-item p{margin:9px 0 0;color:var(--muted);font-size:13px;line-height:1.5}.sp-feedback-panel .sec{margin:0}.sp-feedback-panel .sech{display:none}.sp-feedback-panel .panel{padding:0!important;background:transparent;border:0;box-shadow:none}.sp-feedback-panel textarea{min-height:110px}@media(max-width:600px){#spSupportDock{right:10px;bottom:10px}#spSupportDock button{padding:10px 12px;font-size:12px}.sp-help-panel,.sp-feedback-panel{right:10px;bottom:62px}}
+.profile-menu-wrap{position:relative}.mini-profile-btn{width:40px;height:40px;border-radius:50%;padding:2px;border:2px solid var(--cy);background:var(--panel2);color:var(--ink);display:grid;place-items:center;font-weight:900;font-size:16px;overflow:hidden}.mini-profile-btn img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:0}.mini-profile-btn.is-open{box-shadow:0 0 0 3px rgba(0,217,233,.18)}.profile-menu{position:absolute;right:0;top:calc(100% + 12px);width:min(280px,calc(100vw - 28px));z-index:95;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 16px 45px #000b}.profile-menu-info{display:flex;justify-content:space-between;align-items:center;gap:10px}.profile-menu-info b{font-size:16px;overflow-wrap:anywhere}.profile-menu-info span{background:var(--xp);color:#111;padding:5px 8px;border-radius:8px;font:10px var(--pix);white-space:nowrap}.profile-menu .note{font-size:12px;margin:8px 0 12px}.profile-menu>button{display:block;width:100%;text-align:left;padding:10px 12px;margin-top:7px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font-weight:800}.profile-menu>button:hover{border-color:var(--cy)}
 </style>
 </head>
 <body>
@@ -235,7 +236,19 @@ textarea{min-height:84px;resize:vertical}
    <button data-v="galera" aria-current="false">Galera</button>
    
   </div>
-  <div class="me-mini"><button id="notifyBtn" class="notify-btn" type="button" aria-label="Notificações">🔔 <span id="notifyCount" class="notify-count hide">0</span></button><button id="logout">Sair</button><img id="miniAv" alt="" referrerpolicy="no-referrer" class="hide"></div>
+  <div class="me-mini">
+  <button id="notifyBtn" class="notify-btn" type="button" aria-label="Notificações">🔔 <span id="notifyCount" class="notify-count hide">0</span></button>
+  <div class="profile-menu-wrap">
+   <button id="miniProfileBtn" class="mini-profile-btn" type="button" aria-expanded="false" aria-label="Abrir configurações do perfil"><img id="miniAv" alt="" referrerpolicy="no-referrer" class="hide"><span id="miniInitial">?</span></button>
+   <section id="profileMenu" class="profile-menu hide">
+    <div class="profile-menu-info"><b id="menuNick">Jogador</b><span id="menuLevel">LV 1</span></div>
+    <p class="note">Personalize como você aparece para a galera.</p>
+    <button id="editNick" type="button">✏️ Alterar apelido</button>
+    <button id="editAvatar" type="button">🎮 Alterar avatar</button>
+   </section>
+  </div>
+  <button id="logout">Sair</button>
+ </div>
  </div>
 </nav>
 
@@ -276,8 +289,6 @@ textarea{min-height:84px;resize:vertical}
    <div class="av" id="av"><span id="avIni">?</span><b id="lvl">LV 1</b></div>
    <div>
     <h1 id="pname">…</h1>
-    <button id="editNick" type="button">✏️ Editar apelido</button>
-    <button id="editAvatar" type="button">🎮 Escolher avatar</button>
     <div class="ttl" id="ptitle"></div>
     <div class="xpbar"><i id="xpbar"></i></div>
     <div class="xpt" id="xptxt"></div>
@@ -596,6 +607,8 @@ const spGuideSteps=[
  {view:'galera',page:'temporadas',title:'Temporadas e Hall da Fama',text:'Acompanhe os desafios de cada temporada, a disputa atual e os jogadores que conquistaram as medalhas.',target:'#seasonHall'},
  {view:'galera',page:'conquistas',title:'Conquistas da galera',text:'Compare o progresso das medalhas entre os participantes sem revelar os requisitos das conquistas secretas.',target:'#achievementCompare'},
  {view:'galera',page:'backup',title:'Seu memory card',text:'Faça backups periódicos para guardar seus jogos e progresso. O backup geral e a restauração de todos os perfis ficam disponíveis apenas para a administração.',target:'#tools'},
+ {view:'inicio',title:'Seu perfil e avatar',text:'Clique na sua foto no canto superior direito para abrir as configurações. Ali você pode alterar seu apelido e escolher um avatar gamer. Seu nível atual também aparece nesse menu.',target:'#miniProfileBtn'},
+ {view:'estante',title:'Ajuda e sugestões sempre à mão',text:'No canto inferior direito, use o botão ? para ver respostas rápidas sobre a página ou abrir o guia completo. Ao lado, Sugestões e bugs abre o formulário para falar com a administração.',target:'#spSupportDock'},
  {view:'estante',title:'Pronto para jogar!',text:'Esse é o básico! Explore no seu ritmo. Se encontrar dificuldades ou tiver ideias, envie seu feedback ao administrador do SAVE POINT.',target:'#profileInsights'}
 ];
 let spGuideIndex=0,spGuideFocus=null;
@@ -677,7 +690,6 @@ function renderProfile(){
   $('compactXpText').textContent=s.xp+' XP · faltam '+(s.lv.need-s.lv.into)+' XP para o próximo nível';
   const challengeWins=(p.challengeWins||[]).length,challengeInsignias=[...(challengeWins>=1?['⚔️ Desafiante']:[]),...(challengeWins>=5?['🏆 Caçador de desafios']:[]),...(challengeWins>=10?['👑 Lenda dos desafios']:[])],profileBadges=[...s.badges,...challengeInsignias];$('compactBadges').innerHTML=profileBadges.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join('');
 $('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
-  $('editNick').classList.toggle('hide',!!view);
   const ph=profilePhoto(p);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('xptxt').textContent=`${s.xp} XP · ${s.completionXp} de jogos concluídos + ${s.onlineXp} online · faltam ${s.lv.need-s.lv.into} XP para o LV ${s.lv.L+1}`;
@@ -689,7 +701,10 @@ $('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').text
   for(const b of document.querySelectorAll('[data-add]'))b.classList.toggle('hide',!!view);
   $('tools').classList.toggle('hide',!!view);
   $('viewBanner').classList.toggle('hide',!view);if(view)$('viewTxt').textContent=`👀 Você está vendo o perfil de ${p.nick||p.name||'um amigo'}`;
-  const mp=profilePhoto(players[me]);$('miniAv').classList.toggle('hide',!mp);if(mp)$('miniAv').src=mp;
+  const own=players[me]||{},mp=profilePhoto(own),ownStats=stats(mine,own.challengeBonusXp||0),ownNick=own.nick||own.name||auth.currentUser?.displayName||'Jogador';
+  $('miniAv').classList.toggle('hide',!mp);if(mp)$('miniAv').src=mp;$('miniInitial').textContent=(ownNick[0]||'?').toUpperCase();$('miniInitial').classList.toggle('hide',!!mp);
+  $('menuNick').textContent=ownNick;$('menuLevel').textContent='LV '+ownStats.lv.L;
+  $('miniProfileBtn').classList.toggle('is-open',!$('profileMenu').classList.contains('hide'));
 }
 function renderGrid(){
   const list=view?shown:mine,q=$('q').value.trim().toLowerCase();
@@ -929,7 +944,7 @@ async function pushPlayer(extra={}){
   await setDoc(doc(fs,'users',me),{name:u.displayName||'Jogador',photo:u.photoURL||null,xp:s.xp,completionXp:s.completionXp,onlineXp:s.onlineXp,L:s.lv.L,Z:s.Z,A:s.A,J:s.J,title:s.title,updated:Date.now(),...extra},{merge:true});
 }
 $('editAvatar').onclick=()=>{
- if(view)return;
+ $('profileMenu').classList.add('hide');$('miniProfileBtn').setAttribute('aria-expanded','false');if(view)return;
  let host=$('avatarPicker');
  if(!host){host=document.createElement('div');host.id='avatarPicker';host.className='sp-guide';host.innerHTML='<div class="sp-guide-shade"></div><section class="sp-guide-card panel"><div class="sp-guide-top"><b>🎮 AVATARES EXCLUSIVOS SAVE POINT</b><button id="avatarPickerClose" type="button">✕</button></div><p class="note">Escolha um personagem original para representar seu perfil.</p><div id="avatarGrid" class="sp-avatar-grid"></div><button id="avatarGoogle" type="button">Usar foto do Google</button></section>';document.body.append(host);host.querySelector('#avatarPickerClose').onclick=()=>host.classList.add('hide');host.querySelector('#avatarGoogle').onclick=async()=>{try{await pushPlayer({avatarPhoto:null,avatarId:null});players[me]={...(players[me]||{}),avatarPhoto:null,avatarId:null};host.classList.add('hide');render();toast('Foto do Google restaurada.')}catch(e){denied(e)}}}
  const grid=host.querySelector('#avatarGrid');grid.innerHTML=SP_AVATARS.map(a=>'<button type="button" class="sp-avatar-choice" data-avatar="'+a.id+'"><img alt="" src="'+a.url+'"><span>'+a.id.replace(/-/g,' ')+'</span></button>').join('');
@@ -1000,7 +1015,9 @@ $('login').onclick=async()=>{
     window.__spShow(AUTH_ERR[e.code]||('Não consegui entrar ('+e.code+'): '+e.message));
   }
 };
-$('editNick').onclick=async()=>{
+$('miniProfileBtn').onclick=()=>{const menu=$('profileMenu'),open=menu.classList.contains('hide');menu.classList.toggle('hide',!open);$('miniProfileBtn').setAttribute('aria-expanded',String(open));};
+document.addEventListener('click',e=>{if(!e.target.closest('.profile-menu-wrap')){$('profileMenu').classList.add('hide');$('miniProfileBtn').setAttribute('aria-expanded','false')}});
+$('editNick').onclick=async()=>{$('profileMenu').classList.add('hide');$('miniProfileBtn').setAttribute('aria-expanded','false');
   const current=players[me]?.nick||players[me]?.name||auth.currentUser?.displayName||'';
   const raw=prompt('Escolha seu apelido público (até 20 caracteres):',current);
   if(raw===null)return;
