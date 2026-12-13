@@ -92,7 +92,7 @@ a{color:var(--cy)}
 .xpbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--xp) 0 10px,#8fd12a 10px 12px);box-shadow:0 0 12px var(--xp);transition:width .9s}
 .xpt{font-size:13px;color:var(--mut);margin-top:6px}
 .badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.badges span{font-size:12px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px}
+.badges span{font-size:12px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:4px 9px}.badges .sp-admin-emblem{border-color:#f5bf4f;background:linear-gradient(135deg,rgba(245,191,79,.2),rgba(168,85,247,.18));color:#ffe08a;font-weight:900;box-shadow:0 0 12px rgba(245,191,79,.16)}
 .st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;grid-column:1/-1}
 .st div{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px}
 .st b{display:block;font:16px var(--pix);margin-bottom:8px}.st small{font-size:12px;color:var(--mut)}
@@ -694,12 +694,12 @@ function renderProfile(){
   $('compactName').textContent=displayName;$('compactLevel').textContent='LV '+s.lv.L;$('compactTitle').textContent=s.title;
   $('compactXpBar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('compactXpText').textContent=s.xp+' XP · faltam '+(s.lv.need-s.lv.into)+' XP para o próximo nível';
-  const challengeWins=(p.challengeWins||[]).length,challengeInsignias=[...(challengeWins>=1?['⚔️ Desafiante']:[]),...(challengeWins>=5?['🏆 Caçador de desafios']:[]),...(challengeWins>=10?['👑 Lenda dos desafios']:[])],profileBadges=[...s.badges,...challengeInsignias];$('compactBadges').innerHTML=profileBadges.slice(0,3).map(x=>'<span>'+esc(x)+'</span>').join('');
+  const challengeWins=(p.challengeWins||[]).length,challengeInsignias=[...(challengeWins>=1?['⚔️ Desafiante']:[]),...(challengeWins>=5?['🏆 Caçador de desafios']:[]),...(challengeWins>=10?['👑 Lenda dos desafios']:[])],profileBadges=[...(!view&&isAdmin()?['👑 ADM']:[]),...s.badges,...challengeInsignias];$('compactBadges').innerHTML=profileBadges.slice(0,3).map(x=>'<span class="'+(x==='👑 ADM'?'sp-admin-emblem':'')+'">'+esc(x)+'</span>').join('');
 $('pname').textContent=displayName;$('ptitle').textContent=s.title;$('lvl').textContent='LV '+s.lv.L;
   const ph=profilePhoto(p);$('av').firstElementChild.outerHTML=ph?`<img alt="" referrerpolicy="no-referrer" src="${esc(ph)}">`:`<span>${esc((p.name||'?')[0])}</span>`;
   $('av').style.setProperty('--p',Math.round(s.lv.into/s.lv.need*100));$('xpbar').style.width=(s.lv.into/s.lv.need*100)+'%';
   $('xptxt').textContent=`${s.xp} XP · ${s.completionXp} de jogos concluídos + ${s.onlineXp} online · faltam ${s.lv.need-s.lv.into} XP para o LV ${s.lv.L+1}`;
-  $('badges').innerHTML=profileBadges.map(x=>`<span>${esc(x)}</span>`).join('');
+  $('badges').innerHTML=profileBadges.map(x=>`<span class="${x==='👑 ADM'?'sp-admin-emblem':''}">${esc(x)}</span>`).join('');
   $('sJog').textContent=s.J;$('sZer').textContent=s.Z;$('sAba').textContent=s.A;$('sHrs').textContent=Math.round(s.hrs)+'h';
   const f=p.fav;$('favCover').innerHTML=coverHTML(f||{name:'?'});
   $('favName').textContent=f?.name||'Ainda não escolhido';
