@@ -266,10 +266,7 @@ textarea{min-height:84px;resize:vertical}
    <div class="profile-compact-avatar" id="compactAvatar">?</div>
    <div class="profile-compact-main"><div class="profile-compact-top"><h1 id="compactName">Jogador</h1><span id="compactLevel">LV 1</span></div><div class="profile-compact-title" id="compactTitle"></div><div class="xpbar"><i id="compactXpBar"></i></div><div class="xpt" id="compactXpText"></div><div class="badges" id="compactBadges"></div></div>
   </section>
-  <section class="sec">
-   <div class="sech"><h2><small>&gt; NOTÍCIAS EM DESTAQUE</small>Fique por dentro do mundo gamer</h2><button id="newsRe">↻ Atualizar</button></div>
-   <div class="news" id="news"></div>
-  </section>
+  
   <section class="sec">
    <div class="sech"><h2><small>&gt; EM ANDAMENTO</small>Jogando agora</h2><button class="pri" data-add>+ Adicionar jogo</button></div>
    <div class="row" id="nowRow"></div>
@@ -279,6 +276,10 @@ textarea{min-height:84px;resize:vertical}
     <div class="pill" id="dealTabs"><button data-d="top" aria-pressed="true">Melhores ofertas</button><button data-d="aaa" aria-pressed="false">Jogos grandes</button><button data-d="free" aria-pressed="false">Grátis agora</button></div></div>
    <div class="deals" id="deals"></div>
    <p class="note">Preços internacionais convertidos para reais como estimativa. Use “Ver preço na Steam Brasil” para conferir o valor regional da Steam. A integração de várias lojas brasileiras depende de uma API pública compatível.</p>
+  </section>
+  <section class="sec">
+   <div class="sech"><h2><small>&gt; NOTÍCIAS EM DESTAQUE</small>Fique por dentro do mundo gamer</h2><button id="newsRe">↻ Atualizar</button></div>
+   <div class="news" id="news"></div>
   </section>
   
  </div>
@@ -598,9 +599,10 @@ function diffFrom(tags,genres){
 }
 
 const spGuideSteps=[
- {view:'inicio',title:'Seu ponto de partida',text:'Aqui você encontra os jogos em andamento, promoções e notícias do mundo gamer. Use o menu superior para visitar as outras áreas.',target:'#v-inicio .profile-compact'},
- {view:'inicio',title:'Notícias em destaque',text:'Logo abaixo do seu perfil ficam as notícias recentes da IGN Brasil e do Voxel, com links para ler as matérias nos sites originais.',target:'#news'},
- {view:'inicio',title:'Promoções do dia',text:'Aqui você encontra ofertas de jogos, jogos grandes e opções gratuitas. Os valores em reais são estimativas; confira o preço final na loja.',target:'#dealTabs'},
+ {view:'inicio',title:'Seu ponto de partida',text:'Na página inicial, seu perfil aparece primeiro. Logo abaixo você vê os jogos que está jogando, depois as promoções e, em seguida, as notícias do mundo gamer.',target:'#v-inicio .profile-compact'},
+ {view:'inicio',title:'Jogando agora',text:'Acompanhe os jogos que estão em andamento e adicione um novo diretamente por aqui. Para registrar notas, horas e detalhes, use sua Estante.',target:'#nowRow'},
+ {view:'inicio',title:'Promoções do dia',text:'Depois dos jogos em andamento, confira as melhores ofertas, jogos grandes e opções gratuitas. Os valores em reais são estimativas; confira o preço final na loja.',target:'#dealTabs'},
+ {view:'inicio',title:'Notícias em destaque',text:'Abaixo das promoções ficam as notícias recentes da IGN Brasil e do Voxel, com links para ler as matérias nos sites originais.',target:'#news'},
  {view:'estante',title:'Sua estante gamer',text:'Aqui ficam seus jogos. Adicione pela busca, escolha se está jogando, zerou ou abandonou e registre nota, horas, DLCs e sua opinião.',target:'#grid'},
  {view:'estante',title:'Seus próximos jogos',text:'Monte uma lista de desejos, defina preço máximo e acompanhe alertas de ofertas. Quando comprar, marque como adquirido.',target:'#backlogSection'},
  {view:'conquistas',title:'Conquistas e evolução',text:'Acompanhe XP, níveis, medalhas, temporadas e missões semanais. Algumas recompensas precisam ser resgatadas depois de cumprir os objetivos.',target:'#weeklyMissions'},
