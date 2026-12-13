@@ -1050,11 +1050,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('.profile-menu-wrap')
    save.disabled=true;save.textContent='Verificando…';
    try{
     const latest=await getDocs(collection(fs,'users'));
+    latest.docs.forEach(d=>players[d.id]=d.data());
     const key=normalizeNick(nick),duplicate=latest.docs.some(d=>d.id!==me&&normalizeNick(d.data()?.nick||'')===key);
     if(duplicate){status.textContent='⚠️ Esse nickname já está em uso. Escolha outro.';status.className='sp-nick-status is-error';save.disabled=true;return}
     await pushPlayer({nick});players[me]={...(players[me]||{}),nick};renderProfile();renderRank();renderBacklog();renderNotifications();close();toast('Nickname atualizado!');
    }catch(e){denied(e);status.textContent='Não foi possível verificar ou salvar. Tente novamente.';status.className='sp-nick-status is-error'}
-   finally{save.textContent='Salvar nickname';if(!host.classList.contains('hide'))save.disabled=false}
+   finally{save.textContent='Salvar nickname';if(!host.classList.contains('hide'))checkNick()}
   };
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!save.disabled)save.click();if(e.key==='Escape')close()});
  }
