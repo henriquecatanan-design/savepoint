@@ -1,24 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
 <defs>
- <radialGradient id="bg"><stop stop-color="#54218b" stop-opacity=".82"/><stop offset="1" stop-color="#090d20"/></radialGradient>
- <linearGradient id="fur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb0e8"/><stop offset=".55" stop-color="#a85cff"/><stop offset="1" stop-color="#5125a5"/></linearGradient>
- <filter id="glow"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="bg"><stop stop-color="#452079" stop-opacity=".9"/><stop offset="1" stop-color="#080c1b"/></radialGradient>
+ <linearGradient id="armor" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a76cff"/><stop offset=".48" stop-color="#33205f"/><stop offset="1" stop-color="#10152b"/></linearGradient>
+ <linearGradient id="gold"><stop stop-color="#fff0a6"/><stop offset=".55" stop-color="#e8ae3c"/><stop offset="1" stop-color="#9b5d20"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<circle cx="60" cy="60" r="57" fill="url(#bg)" stroke="#e9a8ff" stroke-width="4"/>
-<circle cx="60" cy="60" r="49" fill="none" stroke="#7d55e8" stroke-width="1.5" stroke-dasharray="3 4"/>
-<!-- stars -->
-<path d="M17 39L20 31 23 39 31 42 23 45 20 53 17 45 9 42Z M94 20L96 14 98 20 104 22 98 24 96 30 94 24 88 22Z M98 83L100 77 102 83 108 85 102 87 100 93 98 87 92 85Z" fill="#ffe58a" filter="url(#glow)"/>
-<!-- fox ears and head -->
-<path d="M25 49L21 18 48 35Q60 29 72 35L99 18 95 51Q105 78 84 91Q72 101 60 103Q48 101 36 91Q15 78 25 49Z" fill="url(#fur)" stroke="#ffd98b" stroke-width="3.5" stroke-linejoin="round" filter="url(#glow)"/>
-<path d="M29 42L27 26 45 39Z M91 42L93 26 75 39Z" fill="#ff6bb5" stroke="#ffe3a1" stroke-width="2"/>
-<!-- face mask -->
-<path d="M29 58Q43 48 60 58Q77 48 91 58L84 78Q73 88 60 91Q47 88 36 78Z" fill="#201642" stroke="#ffb5f2" stroke-width="2.5"/>
-<path d="M39 65L52 62 57 67 49 72 39 70Z M81 65L68 62 63 67 71 72 81 70Z" fill="#fff0a8" filter="url(#glow)"/>
-<path d="M56 77L60 73 64 77 60 82Z" fill="#ff78c8"/>
-<path d="M51 85Q60 91 69 85" fill="none" stroke="#ffe5fa" stroke-width="2" stroke-linecap="round"/>
-<!-- forehead moon mark -->
-<path d="M60 39Q49 47 60 55Q71 47 60 39Z" fill="#ffe58a" stroke="#fff2c4" stroke-width="1.5"/>
-<!-- neck fluff -->
-<path d="M39 89L47 96 60 91 73 96 81 89 76 108 60 113 44 108Z" fill="#f5d7ff" stroke="#a85cff" stroke-width="2.5"/>
-<path d="M60 96L54 105 60 111 66 105Z" fill="#ff6bb5" stroke="#ffe58a" stroke-width="1.5"/>
+<circle cx="60" cy="60" r="57" fill="url(#bg)" stroke="#b77cff" stroke-width="4"/>
+<circle cx="60" cy="60" r="49" fill="none" stroke="#7046bd" stroke-width="1.5" stroke-dasharray="4 3"/>
+<!-- astral sparks -->
+<path d="M17 35L20 27 23 35 31 38 23 41 20 49 17 41 9 38Z M94 18L97 11 100 18 107 21 100 24 97 31 94 24 87 21Z" fill="#ffe39a" filter="url(#glow)"/>
+<!-- crest -->
+<path d="M60 13L67 25 80 20 77 34 91 41 77 47 60 38 43 47 29 41 43 34 40 20 53 25Z" fill="url(#gold)" stroke="#fff0ad" stroke-width="2"/>
+<!-- armored hood and shoulders -->
+<path d="M23 100Q27 79 43 76L60 84 77 76Q94 79 97 100L102 113H18Z" fill="url(#armor)" stroke="#a66cff" stroke-width="3"/>
+<path d="M43 78L43 91 60 103 77 91 77 78" fill="#17132e" stroke="#e8b44c" stroke-width="2"/>
+<!-- helmet -->
+<path d="M31 52Q31 31 60 29Q89 31 89 52L83 79 60 94 37 79Z" fill="url(#armor)" stroke="#d7a4ff" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M31 52L60 39 89 52 82 62 60 55 38 62Z" fill="#17142d" stroke="#f0bf57" stroke-width="2.5"/>
+<!-- visor -->
+<path d="M39 64L54 60 60 66 66 60 81 64 76 75 60 82 44 75Z" fill="#090e20" stroke="#9e67f3" stroke-width="2"/>
+<path d="M43 67L55 65 59 69 51 73 43 71Z M77 67L65 65 61 69 69 73 77 71Z" fill="#ff4ecb" filter="url(#glow)"/>
+<path d="M60 67L55 78 60 83 65 78Z" fill="url(#gold)"/>
+<!-- chest sigil -->
+<path d="M60 88L66 97 60 106 54 97Z" fill="url(#gold)" stroke="#fff0a6" stroke-width="1.5"/>
+<path d="M60 91L60 101" stroke="#fff8d5" stroke-width="1.5"/>
+<circle cx="15" cy="83" r="2" fill="#ff4ecb"/><circle cx="105" cy="78" r="2" fill="#ff4ecb"/>
 </svg>
