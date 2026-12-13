@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><radialGradient id="bg"><stop stop-color="#ffdab9"/><stop offset="1" stop-color="#64331e"/></radialGradient><filter id="g"><feGaussianBlur stdDeviation="4" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="256" height="256" rx="30" fill="url(#bg)"/><circle cx="128" cy="126" r="111" fill="none" stroke="#fff0df" stroke-width="4"/><circle cx="128" cy="126" r="99" fill="none" stroke="#ffdab9" stroke-width="2" stroke-dasharray="5 8"/><path d="M35 256Q40 202 82 191L128 211 174 191Q216 202 221 256Z" fill="#64331e" stroke="#fff0df" stroke-width="8"/><path d="M103 187L103 213 128 231 153 213 153 187Z" fill="#d9937f" stroke="#5c2b43" stroke-width="4"/><path d="M55 119Q48 40 128 34Q211 39 201 121L181 98Q163 113 128 91Q94 115 75 100Z" fill="#64331e" stroke="#fff0df" stroke-width="7"/><path d="M73 103Q73 67 128 65Q183 67 183 103L177 163Q169 201 128 210Q87 201 79 163Z" fill="#e9ad91" stroke="#5c2b43" stroke-width="5"/><path d="M83 139Q101 124 118 139Q101 153 83 139Z M138 139Q155 124 173 139Q155 153 138 139Z" fill="#fff2a8"/><circle cx="101" cy="139" r="5" fill="#101629"/><circle cx="156" cy="139" r="5" fill="#101629"/><path d="M119 157Q128 163 137 157M97 177Q128 192 159 177" fill="none" stroke="#8e3f5a" stroke-width="5" stroke-linecap="round"/><path d="M46 112Q35 39 128 26Q221 39 210 112L187 99Q170 55 128 57Q86 55 69 99Z" fill="#ffdab9" stroke="#fff0df" stroke-width="7"/><path d="M128 210L112 230 128 244 144 230Z" fill="#ffdab9" stroke="#fff0df" stroke-width="4"/><circle cx="128" cy="25" r="5" fill="#fff0df" filter="url(#g)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <defs>
+  <radialGradient id="bg"><stop stop-color="#42170f"/><stop offset="1" stop-color="#070914"/></radialGradient>
+  <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff6b35"/><stop offset="1" stop-color="#42170f"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="clip"><circle cx="128" cy="128" r="119"/></clipPath>
+ </defs>
+ <circle cx="128" cy="128" r="124" fill="url(#bg)" stroke="#ffd16c" stroke-width="7"/>
+ <circle cx="128" cy="128" r="113" fill="none" stroke="#ff6b35" stroke-width="2" opacity=".75"/>
+ <g clip-path="url(#clip)">
+  <path d="M18 256Q22 194 78 176L128 190L178 176Q234 194 238 256Z" fill="url(#cloth)" stroke="#ffd16c" stroke-width="6"/>
+  <path d="M82 188L128 216L174 188" fill="none" stroke="#ffd16c" stroke-width="5"/>
+  <path d="M82 90Q48 70 54 32Q86 43 103 74M174 90Q208 70 202 32Q170 43 153 74" fill="#ff6b35" stroke="#ffd16c" stroke-width="7" stroke-linejoin="round"/><path d="M48 83L78 34L178 34L208 83L194 177L128 211L62 177Z" fill="#ff6b35" stroke="#ffd16c" stroke-width="8"/><path d="M75 94L105 74L128 92L151 74L181 94" fill="none" stroke="#ffd16c" stroke-width="6"/>
+  <path d="M79 117Q128 91 177 117L169 162Q128 187 87 162Z" fill="#42170f" stroke="#ffd16c" stroke-width="5"/>
+  <path d="M91 125L113 119L119 132L96 137ZM165 125L143 119L137 132L160 137Z" fill="#ffd16c"/><circle cx="106" cy="128" r="4" fill="#42170f"/><circle cx="150" cy="128" r="4" fill="#42170f"/>
+  <path d="M128 133L121 149L128 153L135 149Z" fill="#42170f" opacity=".65"/>
+  <path d="M111 158Q128 169 145 158" fill="none" stroke="#42170f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M91 93L105 82M165 93L151 82" stroke="#ffd16c" stroke-width="5" stroke-linecap="round"/>
+  <path d="M35 242L62 176H194L221 242Z" fill="#642318" stroke="#ffd16c" stroke-width="8"/><path d="M85 196L111 215L128 188L145 215L171 196" fill="none" stroke="#ffd16c" stroke-width="7"/>
+  <path d="M39 58L51 48M205 58L217 48M35 150L48 143M208 143L221 150" stroke="#ffd16c" stroke-width="3" opacity=".55"/>
+  <circle cx="44" cy="188" r="4" fill="#ffd16c"/><circle cx="212" cy="188" r="4" fill="#ffd16c"/>
+ </g>
+ <circle cx="128" cy="128" r="119" fill="none" stroke="#ffd16c" stroke-width="5"/>
+ </svg>

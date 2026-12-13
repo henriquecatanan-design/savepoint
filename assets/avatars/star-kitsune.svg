@@ -1,1 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><defs><radialGradient id="bg"><stop stop-color="#a9def9"/><stop offset="1" stop-color="#1f4168"/></radialGradient><filter id="g"><feGaussianBlur stdDeviation="4" result="x"/><feMerge><feMergeNode in="x"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="256" height="256" rx="30" fill="url(#bg)"/><circle cx="128" cy="126" r="111" fill="none" stroke="#e5f7ff" stroke-width="4"/><circle cx="128" cy="126" r="99" fill="none" stroke="#a9def9" stroke-width="2" stroke-dasharray="5 8"/><path d="M35 256Q40 202 82 191L128 211 174 191Q216 202 221 256Z" fill="#1f4168" stroke="#e5f7ff" stroke-width="8"/><path d="M103 187L103 213 128 231 153 213 153 187Z" fill="#d9937f" stroke="#5c2b43" stroke-width="4"/><path d="M48 125Q35 48 112 30Q196 20 210 100L190 145 171 89Q133 113 90 87L72 150Z" fill="#1f4168" stroke="#e5f7ff" stroke-width="7"/><path d="M73 103Q73 67 128 65Q183 67 183 103L177 163Q169 201 128 210Q87 201 79 163Z" fill="#e9ad91" stroke="#5c2b43" stroke-width="5"/><path d="M83 139Q101 124 118 139Q101 153 83 139Z M138 139Q155 124 173 139Q155 153 138 139Z" fill="#fff2a8"/><circle cx="101" cy="139" r="5" fill="#101629"/><circle cx="156" cy="139" r="5" fill="#101629"/><path d="M119 157Q128 163 137 157M97 177Q128 192 159 177" fill="none" stroke="#8e3f5a" stroke-width="5" stroke-linecap="round"/><path d="M60 90L82 42 128 66 174 42 196 90" fill="none" stroke="#e5f7ff" stroke-width="10" stroke-linecap="round"/><path d="M128 210L112 230 128 244 144 230Z" fill="#a9def9" stroke="#e5f7ff" stroke-width="4"/><circle cx="128" cy="25" r="5" fill="#e5f7ff" filter="url(#g)"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+ <defs>
+  <radialGradient id="bg"><stop stop-color="#38204b"/><stop offset="1" stop-color="#070914"/></radialGradient>
+  <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4b5ff"/><stop offset="1" stop-color="#38204b"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <clipPath id="clip"><circle cx="128" cy="128" r="119"/></clipPath>
+ </defs>
+ <circle cx="128" cy="128" r="124" fill="url(#bg)" stroke="#ffd879" stroke-width="7"/>
+ <circle cx="128" cy="128" r="113" fill="none" stroke="#f4b5ff" stroke-width="2" opacity=".75"/>
+ <g clip-path="url(#clip)">
+  <path d="M18 256Q22 194 78 176L128 190L178 176Q234 194 238 256Z" fill="url(#cloth)" stroke="#ffd879" stroke-width="6"/>
+  <path d="M82 188L128 216L174 188" fill="none" stroke="#ffd879" stroke-width="5"/>
+  <path d="M67 105L28 30L95 67M189 105L228 30L161 67" fill="#f4b5ff" stroke="#ffd879" stroke-width="8"/><path d="M40 49L77 78M216 49L179 78" stroke="#fff" stroke-width="4"/><path d="M51 105Q54 35 128 29Q202 35 205 105L181 160L128 195L75 160Z" fill="#f4b5ff" stroke="#ffd879" stroke-width="8"/>
+  <path d="M76 107Q78 77 128 74Q178 77 180 107L171 159Q128 194 85 159Z" fill="#b96f68" stroke="#ffd879" stroke-width="5"/>
+  <path d="M91 124L115 116L121 132L99 138ZM165 124L141 116L135 132L157 138Z" fill="#ffd879"/><ellipse cx="106" cy="128" rx="4" ry="8" fill="#38204b"/><ellipse cx="150" cy="128" rx="4" ry="8" fill="#38204b"/>
+  <path d="M128 133L121 149L128 153L135 149Z" fill="#38204b" opacity=".65"/>
+  <path d="M117 151L128 160L139 151" fill="none" stroke="#38204b" stroke-width="5" stroke-linecap="round"/><path d="M128 145L120 150H136Z" fill="#38204b"/>
+  <path d="M91 93L105 82M165 93L151 82" stroke="#ffd879" stroke-width="5" stroke-linecap="round"/>
+  <path d="M35 242L62 176H194L221 242Z" fill="#51285d" stroke="#ffd879" stroke-width="8"/><path d="M128 181L136 202L158 203L141 218L147 239L128 226L109 239L115 218L98 203L120 202Z" fill="#ffd879"/>
+  <path d="M39 58L51 48M205 58L217 48M35 150L48 143M208 143L221 150" stroke="#ffd879" stroke-width="3" opacity=".55"/>
+  <circle cx="44" cy="188" r="4" fill="#ffd879"/><circle cx="212" cy="188" r="4" fill="#ffd879"/>
+ </g>
+ <circle cx="128" cy="128" r="119" fill="none" stroke="#ffd879" stroke-width="5"/>
+ </svg>
